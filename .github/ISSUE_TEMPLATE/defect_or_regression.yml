@@ -1,0 +1,27 @@
+name: Defect, Parity Divergence, or Quarantine Regression
+description: Report a deterministic airlock coercion defect, Python/Go JCS or UUIDv5 parity divergence, conservation error, or replay bug.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Engineering Failure Mode or Gap
+      description: Provide the minimal RawWireFrame / DatasetContract / CoreEvent input and observed vs. expected behavior across Python and Go.
+    validations:
+      required: true
+
+  - type: textarea
+    id: invariants
+    attributes:
+      label: Proposed Falsifiable Invariants & Pass/Fail Criteria
+      description: State the regression property or Z3/Hypothesis invariant that falsifies the defect (no Agile user stories or - [ ] task lists).
+    validations:
+      required: true
+
+  - type: textarea
+    id: placement
+    attributes:
+      label: Proposed Compartment Placement (Lot-Line Scope)
+      description: Identify the affected Python and/or Go compartment(s) and verification test module(s).
+    validations:
+      required: true

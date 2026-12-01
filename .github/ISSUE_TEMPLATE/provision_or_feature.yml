@@ -1,0 +1,27 @@
+name: Capability or Coercion Provision Proposal
+description: Propose an airlock coercion rule, CoreEvent/DatasetContract extension, fusion capability, or polyglot SDK enhancement grounded in falsifiable invariants.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Engineering Failure Mode or Gap
+      description: Describe the concrete upstream wire hazard, lifecycle reconciliation gap, or polyglot parity limitation (no Agile user stories).
+    validations:
+      required: true
+
+  - type: textarea
+    id: invariants
+    attributes:
+      label: Proposed Falsifiable Invariants & Pass/Fail Criteria
+      description: State objective machine-checkable pass/fail criteria across Python 3.14 and Go 1.23+ (no Markdown - [ ] task checklists).
+    validations:
+      required: true
+
+  - type: textarea
+    id: placement
+    attributes:
+      label: Proposed Compartment Placement (Lot-Line Scope)
+      description: Specify target compartments (domain / persistence / gateway / pkg/alloy / internal) while preserving zero business-domain coupling in core.
+    validations:
+      required: true
