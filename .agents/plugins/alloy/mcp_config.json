@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "alloy": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "REPO_ROOT=\"$(CDPATH= cd -- \"${PLUGIN_ROOT:-.}/../../..\" && pwd)\"; ALLOY_BIN=\"$REPO_ROOT/.venv/bin/alloy\"; [ -x \"$ALLOY_BIN\" ] || ALLOY_BIN=alloy; exec \"$ALLOY_BIN\" mcp --root \"$REPO_ROOT\""
+      ]
+    }
+  }
+}
