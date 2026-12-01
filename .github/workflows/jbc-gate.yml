@@ -1,0 +1,63 @@
+name: JBC v1.3 Statutory Gate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jbc-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jbc-gate:
+    name: Enforce Polyglot JBC v1.3, Blueprint LVS, Z3 Contracts, & Alloy Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository with full Git graph
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go 1.23
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: "1.23"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.14 and sync dependencies
+        run: |
+          uv python install 3.14
+          uv sync --locked --all-groups
+
+      - name: Run Go vet and Go test suite
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Run Ruff, Mypy --strict, and Pytest + Hypothesis (92% coverage)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy .
+          uv run pytest --cov=alloy --cov-fail-under=92
+
+      - name: Enforce Jezz Polyglot JBC v1.3, Blueprint LVS, Z3 Proofs, and PCE Dossier Seal
+        uses: futileandstupid/jezz@v0.6.1
+        with:
+          mode: ${{ github.event_name == 'pull_request' && 'both' || 'full' }}
+          language: "python,go"
+          blueprint-target: "blueprint.json"
+          prove: "require-deductive"
+          dossier: "dossier.json"

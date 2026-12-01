@@ -1,0 +1,2401 @@
+{
+  "schema_version": "1.3",
+  "title": "futileandstupid/alloy",
+  "profile": "standard",
+  "rooms": [
+    {
+      "room_id": "alloy",
+      "label": "alloy",
+      "member_id": ".",
+      "language": "python",
+      "wall_rating": "package_lobby",
+      "module_count": 2,
+      "max_modules": 35,
+      "public_symbol_count": 0,
+      "breaker_count": 0,
+      "topological_rank": 0,
+      "redline_status": "existing"
+    },
+    {
+      "room_id": "alloy/domain",
+      "label": "domain",
+      "member_id": ".",
+      "language": "python",
+      "wall_rating": "compartment_wall",
+      "module_count": 7,
+      "max_modules": 35,
+      "public_symbol_count": 51,
+      "breaker_count": 41,
+      "topological_rank": 3,
+      "redline_status": "existing"
+    },
+    {
+      "room_id": "alloy/gateway",
+      "label": "gateway",
+      "member_id": ".",
+      "language": "python",
+      "wall_rating": "compartment_wall",
+      "module_count": 4,
+      "max_modules": 35,
+      "public_symbol_count": 9,
+      "breaker_count": 9,
+      "topological_rank": 1,
+      "redline_status": "existing"
+    },
+    {
+      "room_id": "alloy/persistence",
+      "label": "persistence",
+      "member_id": ".",
+      "language": "python",
+      "wall_rating": "compartment_wall",
+      "module_count": 3,
+      "max_modules": 35,
+      "public_symbol_count": 11,
+      "breaker_count": 11,
+      "topological_rank": 2,
+      "redline_status": "existing"
+    },
+    {
+      "room_id": "cmd/alloy-go",
+      "label": "alloy-go",
+      "member_id": ".",
+      "language": "go",
+      "wall_rating": "compartment_wall",
+      "module_count": 1,
+      "max_modules": 35,
+      "public_symbol_count": 2,
+      "breaker_count": 2,
+      "topological_rank": 0,
+      "redline_status": "existing"
+    },
+    {
+      "room_id": "internal/domain",
+      "label": "domain",
+      "member_id": ".",
+      "language": "go",
+      "wall_rating": "compartment_wall",
+      "module_count": 3,
+      "max_modules": 35,
+      "public_symbol_count": 26,
+      "breaker_count": 26,
+      "topological_rank": 3,
+      "redline_status": "existing"
+    },
+    {
+      "room_id": "internal/fusion",
+      "label": "fusion",
+      "member_id": ".",
+      "language": "go",
+      "wall_rating": "compartment_wall",
+      "module_count": 1,
+      "max_modules": 35,
+      "public_symbol_count": 6,
+      "breaker_count": 6,
+      "topological_rank": 2,
+      "redline_status": "existing"
+    },
+    {
+      "room_id": "pkg/alloy",
+      "label": "alloy",
+      "member_id": ".",
+      "language": "go",
+      "wall_rating": "compartment_wall",
+      "module_count": 1,
+      "max_modules": 35,
+      "public_symbol_count": 11,
+      "breaker_count": 9,
+      "topological_rank": 1,
+      "redline_status": "existing"
+    }
+  ],
+  "walls": [
+    {
+      "wall_id": "wall:alloy:envelope",
+      "room_id": "alloy",
+      "adjacent_room_id": "",
+      "rating": "package_lobby",
+      "thickness_px": 1
+    },
+    {
+      "wall_id": "wall:alloy/domain:envelope",
+      "room_id": "alloy/domain",
+      "adjacent_room_id": "",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:alloy/gateway:envelope",
+      "room_id": "alloy/gateway",
+      "adjacent_room_id": "",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:alloy/persistence:envelope",
+      "room_id": "alloy/persistence",
+      "adjacent_room_id": "",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:cmd/alloy-go:envelope",
+      "room_id": "cmd/alloy-go",
+      "adjacent_room_id": "",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:internal/domain:envelope",
+      "room_id": "internal/domain",
+      "adjacent_room_id": "",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:internal/fusion:envelope",
+      "room_id": "internal/fusion",
+      "adjacent_room_id": "",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:pkg/alloy:envelope",
+      "room_id": "pkg/alloy",
+      "adjacent_room_id": "",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:alloy|alloy/domain",
+      "room_id": "alloy",
+      "adjacent_room_id": "alloy/domain",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:alloy|alloy/gateway",
+      "room_id": "alloy",
+      "adjacent_room_id": "alloy/gateway",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:alloy/domain|alloy/gateway",
+      "room_id": "alloy/domain",
+      "adjacent_room_id": "alloy/gateway",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:alloy/gateway|alloy/persistence",
+      "room_id": "alloy/gateway",
+      "adjacent_room_id": "alloy/persistence",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:alloy/domain|alloy/persistence",
+      "room_id": "alloy/domain",
+      "adjacent_room_id": "alloy/persistence",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:cmd/alloy-go|pkg/alloy",
+      "room_id": "cmd/alloy-go",
+      "adjacent_room_id": "pkg/alloy",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:internal/domain|internal/fusion",
+      "room_id": "internal/domain",
+      "adjacent_room_id": "internal/fusion",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:internal/domain|pkg/alloy",
+      "room_id": "internal/domain",
+      "adjacent_room_id": "pkg/alloy",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    },
+    {
+      "wall_id": "wall:internal/fusion|pkg/alloy",
+      "room_id": "internal/fusion",
+      "adjacent_room_id": "pkg/alloy",
+      "rating": "compartment_wall",
+      "thickness_px": 2
+    }
+  ],
+  "port_pins": [
+    {
+      "pin_id": "alloy::in:AlloyFieldMeta",
+      "room_id": "alloy",
+      "symbol_name": "AlloyFieldMeta",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:CoreEvent",
+      "room_id": "alloy",
+      "symbol_name": "CoreEvent",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:CoreRecord",
+      "room_id": "alloy",
+      "symbol_name": "CoreRecord",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:CorrelationKey",
+      "room_id": "alloy",
+      "symbol_name": "CorrelationKey",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:DatasetContract",
+      "room_id": "alloy",
+      "symbol_name": "DatasetContract",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:DatasetContractBundle",
+      "room_id": "alloy",
+      "symbol_name": "DatasetContractBundle",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:FieldKind",
+      "room_id": "alloy",
+      "symbol_name": "FieldKind",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:FusedLifecycleRecord",
+      "room_id": "alloy",
+      "symbol_name": "FusedLifecycleRecord",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:FusionVerdict",
+      "room_id": "alloy",
+      "symbol_name": "FusionVerdict",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:LifecycleFusionSpec",
+      "room_id": "alloy",
+      "symbol_name": "LifecycleFusionSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:MalformedQuarantine",
+      "room_id": "alloy",
+      "symbol_name": "MalformedQuarantine",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:ProposalKind",
+      "room_id": "alloy",
+      "symbol_name": "ProposalKind",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:QaSentinelQuarantine",
+      "room_id": "alloy",
+      "symbol_name": "QaSentinelQuarantine",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:RawWireFrame",
+      "room_id": "alloy",
+      "symbol_name": "RawWireFrame",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:SchemaCatalog",
+      "room_id": "alloy",
+      "symbol_name": "SchemaCatalog",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:SchemaEvolutionProposal",
+      "room_id": "alloy",
+      "symbol_name": "SchemaEvolutionProposal",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:StreamDisposition",
+      "room_id": "alloy",
+      "symbol_name": "StreamDisposition",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:StreamDriftProfiler",
+      "room_id": "alloy",
+      "symbol_name": "StreamDriftProfiler",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:StreamHealthSnapshot",
+      "room_id": "alloy",
+      "symbol_name": "StreamHealthSnapshot",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:ValidatedCoreEnvelope",
+      "room_id": "alloy",
+      "symbol_name": "ValidatedCoreEnvelope",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:compile_contract_bundle",
+      "room_id": "alloy",
+      "symbol_name": "compile_contract_bundle",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:compile_dataset_contract",
+      "room_id": "alloy",
+      "symbol_name": "compile_dataset_contract",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:frame_raw_wire",
+      "room_id": "alloy",
+      "symbol_name": "frame_raw_wire",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::in:fuse_lifecycle_events",
+      "room_id": "alloy",
+      "symbol_name": "fuse_lifecycle_events",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:AlloyFieldMeta",
+      "room_id": "alloy/domain",
+      "symbol_name": "AlloyFieldMeta",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:AppliedCoercion",
+      "room_id": "alloy/domain",
+      "symbol_name": "AppliedCoercion",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:ArchivedExtraField",
+      "room_id": "alloy/domain",
+      "symbol_name": "ArchivedExtraField",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:BasisPointsInt",
+      "room_id": "alloy/domain",
+      "symbol_name": "BasisPointsInt",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:BoundedWireStr",
+      "room_id": "alloy/domain",
+      "symbol_name": "BoundedWireStr",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CanonicalJsonStr",
+      "room_id": "alloy/domain",
+      "symbol_name": "CanonicalJsonStr",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CoercionKind",
+      "room_id": "alloy/domain",
+      "symbol_name": "CoercionKind",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:ConservationRuleSpec",
+      "room_id": "alloy/domain",
+      "symbol_name": "ConservationRuleSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CoreEvent",
+      "room_id": "alloy/domain",
+      "symbol_name": "CoreEvent",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CoreRecord",
+      "room_id": "alloy/domain",
+      "symbol_name": "CoreRecord",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CoreRecordType",
+      "room_id": "alloy/domain",
+      "symbol_name": "CoreRecordType",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CorrelationKey",
+      "room_id": "alloy/domain",
+      "symbol_name": "CorrelationKey",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CorrelationKeyTuple",
+      "room_id": "alloy/domain",
+      "symbol_name": "CorrelationKeyTuple",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:CurrencyCodeStr",
+      "room_id": "alloy/domain",
+      "symbol_name": "CurrencyCodeStr",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:DEFAULT_QA_SENTINELS",
+      "room_id": "alloy/domain",
+      "symbol_name": "DEFAULT_QA_SENTINELS",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:DatasetContract",
+      "room_id": "alloy/domain",
+      "symbol_name": "DatasetContract",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:DatasetContractBundle",
+      "room_id": "alloy/domain",
+      "symbol_name": "DatasetContractBundle",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:DispositionLane",
+      "room_id": "alloy/domain",
+      "symbol_name": "DispositionLane",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:EnumAliasEntry",
+      "room_id": "alloy/domain",
+      "symbol_name": "EnumAliasEntry",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:FailureCode",
+      "room_id": "alloy/domain",
+      "symbol_name": "FailureCode",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:FieldCoercionSpec",
+      "room_id": "alloy/domain",
+      "symbol_name": "FieldCoercionSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:FieldDiagnostic",
+      "room_id": "alloy/domain",
+      "symbol_name": "FieldDiagnostic",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:FieldKind",
+      "room_id": "alloy/domain",
+      "symbol_name": "FieldKind",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:FusedLifecycleRecord",
+      "room_id": "alloy/domain",
+      "symbol_name": "FusedLifecycleRecord",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:FusionVerdict",
+      "room_id": "alloy/domain",
+      "symbol_name": "FusionVerdict",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:GuardedSchemaCatalog",
+      "room_id": "alloy/domain",
+      "symbol_name": "GuardedSchemaCatalog",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:InferredValueKind",
+      "room_id": "alloy/domain",
+      "symbol_name": "InferredValueKind",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:LifecycleFusionSpec",
+      "room_id": "alloy/domain",
+      "symbol_name": "LifecycleFusionSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:MalformedQuarantine",
+      "room_id": "alloy/domain",
+      "symbol_name": "MalformedQuarantine",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:MinorUnitsInt",
+      "room_id": "alloy/domain",
+      "symbol_name": "MinorUnitsInt",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:NonNegMinorUnitsInt",
+      "room_id": "alloy/domain",
+      "symbol_name": "NonNegMinorUnitsInt",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:NormalizationTrace",
+      "room_id": "alloy/domain",
+      "symbol_name": "NormalizationTrace",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:ProposalKind",
+      "room_id": "alloy/domain",
+      "symbol_name": "ProposalKind",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:QaSentinelQuarantine",
+      "room_id": "alloy/domain",
+      "symbol_name": "QaSentinelQuarantine",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:RawWireFrame",
+      "room_id": "alloy/domain",
+      "symbol_name": "RawWireFrame",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:ReservoirCapInt",
+      "room_id": "alloy/domain",
+      "symbol_name": "ReservoirCapInt",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:SchemaCatalog",
+      "room_id": "alloy/domain",
+      "symbol_name": "SchemaCatalog",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:SchemaEvolutionProposal",
+      "room_id": "alloy/domain",
+      "symbol_name": "SchemaEvolutionProposal",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:SchemaVerStr",
+      "room_id": "alloy/domain",
+      "symbol_name": "SchemaVerStr",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:Sha256DigestStr",
+      "room_id": "alloy/domain",
+      "symbol_name": "Sha256DigestStr",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:StreamDisposition",
+      "room_id": "alloy/domain",
+      "symbol_name": "StreamDisposition",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:StreamDriftProfiler",
+      "room_id": "alloy/domain",
+      "symbol_name": "StreamDriftProfiler",
+      "direction": "inbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:StreamHealthSnapshot",
+      "room_id": "alloy/domain",
+      "symbol_name": "StreamHealthSnapshot",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:StreamRouteKey",
+      "room_id": "alloy/domain",
+      "symbol_name": "StreamRouteKey",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:Tier1Outcome",
+      "room_id": "alloy/domain",
+      "symbol_name": "Tier1Outcome",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:UtcIsoTimestampStr",
+      "room_id": "alloy/domain",
+      "symbol_name": "UtcIsoTimestampStr",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:UuidV5Str",
+      "room_id": "alloy/domain",
+      "symbol_name": "UuidV5Str",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:ValidatedCoreEnvelope",
+      "room_id": "alloy/domain",
+      "symbol_name": "ValidatedCoreEnvelope",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:canonicalize_jcs_payload",
+      "room_id": "alloy/domain",
+      "symbol_name": "canonicalize_jcs_payload",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:clamp_reservoir_capacity",
+      "room_id": "alloy/domain",
+      "symbol_name": "clamp_reservoir_capacity",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:compile_contract_bundle",
+      "room_id": "alloy/domain",
+      "symbol_name": "compile_contract_bundle",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:compile_dataset_contract",
+      "room_id": "alloy/domain",
+      "symbol_name": "compile_dataset_contract",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:compute_error_fingerprint",
+      "room_id": "alloy/domain",
+      "symbol_name": "compute_error_fingerprint",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:compute_lane_bps",
+      "room_id": "alloy/domain",
+      "symbol_name": "compute_lane_bps",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:conservation_delta_minor",
+      "room_id": "alloy/domain",
+      "symbol_name": "conservation_delta_minor",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:derive_core_uuid_v5",
+      "room_id": "alloy/domain",
+      "symbol_name": "derive_core_uuid_v5",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:encode_jcs_arbitrary",
+      "room_id": "alloy/domain",
+      "symbol_name": "encode_jcs_arbitrary",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:fold_lexical_token",
+      "room_id": "alloy/domain",
+      "symbol_name": "fold_lexical_token",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:frame_raw_wire",
+      "room_id": "alloy/domain",
+      "symbol_name": "frame_raw_wire",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:fuse_lifecycle_events",
+      "room_id": "alloy/domain",
+      "symbol_name": "fuse_lifecycle_events",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:ingest_wire_with_model",
+      "room_id": "alloy/domain",
+      "symbol_name": "ingest_wire_with_model",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:is_qa_sentinel_token",
+      "room_id": "alloy/domain",
+      "symbol_name": "is_qa_sentinel_token",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:normalize_nfc_text",
+      "room_id": "alloy/domain",
+      "symbol_name": "normalize_nfc_text",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:run_tier1_airlock",
+      "room_id": "alloy/domain",
+      "symbol_name": "run_tier1_airlock",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:sha256_wire_digest",
+      "room_id": "alloy/domain",
+      "symbol_name": "sha256_wire_digest",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:sort_correlation_keys",
+      "room_id": "alloy/domain",
+      "symbol_name": "sort_correlation_keys",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:sum_decomposed_minor_units",
+      "room_id": "alloy/domain",
+      "symbol_name": "sum_decomposed_minor_units",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/domain::in:verify_minor_unit_conservation",
+      "room_id": "alloy/domain",
+      "symbol_name": "verify_minor_unit_conservation",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:CliFusionResult",
+      "room_id": "alloy/gateway",
+      "symbol_name": "CliFusionResult",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:CliIngestResult",
+      "room_id": "alloy/gateway",
+      "symbol_name": "CliIngestResult",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:IngestBatchToolReport",
+      "room_id": "alloy/gateway",
+      "symbol_name": "IngestBatchToolReport",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:build_alloy_mcp_server",
+      "room_id": "alloy/gateway",
+      "symbol_name": "build_alloy_mcp_server",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:main",
+      "room_id": "alloy/gateway",
+      "symbol_name": "main",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:run_alloy_cli",
+      "room_id": "alloy/gateway",
+      "symbol_name": "run_alloy_cli",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:run_alloy_mcp_stdio",
+      "room_id": "alloy/gateway",
+      "symbol_name": "run_alloy_mcp_stdio",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::in:seal_alloy_workspace",
+      "room_id": "alloy/gateway",
+      "symbol_name": "seal_alloy_workspace",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:BoundedQueryLimit",
+      "room_id": "alloy/persistence",
+      "symbol_name": "BoundedQueryLimit",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:PersistenceBatchSummary",
+      "room_id": "alloy/persistence",
+      "symbol_name": "PersistenceBatchSummary",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:QuarantineReplaySummary",
+      "room_id": "alloy/persistence",
+      "symbol_name": "QuarantineReplaySummary",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:append_jsonl_dispositions",
+      "room_id": "alloy/persistence",
+      "symbol_name": "append_jsonl_dispositions",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:load_jsonl_dispositions",
+      "room_id": "alloy/persistence",
+      "symbol_name": "load_jsonl_dispositions",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:load_jsonl_wire_frames",
+      "room_id": "alloy/persistence",
+      "symbol_name": "load_jsonl_wire_frames",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:persist_disposition_batch",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_disposition_batch",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:persist_fused_lifecycles",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_fused_lifecycles",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:persist_health_snapshot",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_health_snapshot",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:query_pending_malformed",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_pending_malformed",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:query_validated_envelopes",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_validated_envelopes",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:replay_quarantine_frames",
+      "room_id": "alloy/persistence",
+      "symbol_name": "replay_quarantine_frames",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "cmd/alloy-go::in:BatchEvalRequest",
+      "room_id": "cmd/alloy-go",
+      "symbol_name": "BatchEvalRequest",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "cmd/alloy-go::in:BatchEvalResponse",
+      "room_id": "cmd/alloy-go",
+      "symbol_name": "BatchEvalResponse",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:AppliedCoercion",
+      "room_id": "internal/domain",
+      "symbol_name": "AppliedCoercion",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:ArchivedExtraField",
+      "room_id": "internal/domain",
+      "symbol_name": "ArchivedExtraField",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:CanonicalizeJCS",
+      "room_id": "internal/domain",
+      "symbol_name": "CanonicalizeJCS",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:ComputeErrorFingerprint",
+      "room_id": "internal/domain",
+      "symbol_name": "ComputeErrorFingerprint",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:ConservationRuleSpec",
+      "room_id": "internal/domain",
+      "symbol_name": "ConservationRuleSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:CoreEvent",
+      "room_id": "internal/domain",
+      "symbol_name": "CoreEvent",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:CorrelationKey",
+      "room_id": "internal/domain",
+      "symbol_name": "CorrelationKey",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:DatasetContract",
+      "room_id": "internal/domain",
+      "symbol_name": "DatasetContract",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:DatasetContractBundle",
+      "room_id": "internal/domain",
+      "symbol_name": "DatasetContractBundle",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:DeriveCoreUUIDv5",
+      "room_id": "internal/domain",
+      "symbol_name": "DeriveCoreUUIDv5",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:EnumAliasEntry",
+      "room_id": "internal/domain",
+      "symbol_name": "EnumAliasEntry",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:EvaluateStreamHealth",
+      "room_id": "internal/domain",
+      "symbol_name": "EvaluateStreamHealth",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:FieldCoercionSpec",
+      "room_id": "internal/domain",
+      "symbol_name": "FieldCoercionSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:FieldDiagnostic",
+      "room_id": "internal/domain",
+      "symbol_name": "FieldDiagnostic",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:FoldLexicalToken",
+      "room_id": "internal/domain",
+      "symbol_name": "FoldLexicalToken",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:FrameRawWire",
+      "room_id": "internal/domain",
+      "symbol_name": "FrameRawWire",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:IngestWireFrame",
+      "room_id": "internal/domain",
+      "symbol_name": "IngestWireFrame",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:IsQaSentinelToken",
+      "room_id": "internal/domain",
+      "symbol_name": "IsQaSentinelToken",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:NormalizationTrace",
+      "room_id": "internal/domain",
+      "symbol_name": "NormalizationTrace",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:NormalizeNFCText",
+      "room_id": "internal/domain",
+      "symbol_name": "NormalizeNFCText",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:ParseContractBundleJSON",
+      "room_id": "internal/domain",
+      "symbol_name": "ParseContractBundleJSON",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:RawWireFrame",
+      "room_id": "internal/domain",
+      "symbol_name": "RawWireFrame",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:Sha256WireDigest",
+      "room_id": "internal/domain",
+      "symbol_name": "Sha256WireDigest",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:SortCorrelationKeys",
+      "room_id": "internal/domain",
+      "symbol_name": "SortCorrelationKeys",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:StreamDisposition",
+      "room_id": "internal/domain",
+      "symbol_name": "StreamDisposition",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/domain::in:StreamHealthSnapshot",
+      "room_id": "internal/domain",
+      "symbol_name": "StreamHealthSnapshot",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/fusion::in:CheckConservationDelta",
+      "room_id": "internal/fusion",
+      "symbol_name": "CheckConservationDelta",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/fusion::in:FuseLifecycleEvents",
+      "room_id": "internal/fusion",
+      "symbol_name": "FuseLifecycleEvents",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/fusion::in:FusedLifecycleRecord",
+      "room_id": "internal/fusion",
+      "symbol_name": "FusedLifecycleRecord",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/fusion::in:LifecycleFusionSpec",
+      "room_id": "internal/fusion",
+      "symbol_name": "LifecycleFusionSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/fusion::in:ParseFusionSpecJSON",
+      "room_id": "internal/fusion",
+      "symbol_name": "ParseFusionSpecJSON",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/fusion::in:SumDecomposedMinorUnits",
+      "room_id": "internal/fusion",
+      "symbol_name": "SumDecomposedMinorUnits",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:CanonicalizeJCS",
+      "room_id": "pkg/alloy",
+      "symbol_name": "CanonicalizeJCS",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:Engine",
+      "room_id": "pkg/alloy",
+      "symbol_name": "Engine",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:EvaluateHealth",
+      "room_id": "pkg/alloy",
+      "symbol_name": "EvaluateHealth",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:FrameWire",
+      "room_id": "pkg/alloy",
+      "symbol_name": "FrameWire",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:FromCoreEvent",
+      "room_id": "pkg/alloy",
+      "symbol_name": "FromCoreEvent",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:FuseLifecycles",
+      "room_id": "pkg/alloy",
+      "symbol_name": "FuseLifecycles",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:NewEngine",
+      "room_id": "pkg/alloy",
+      "symbol_name": "NewEngine",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:NewEngineFromJSON",
+      "room_id": "pkg/alloy",
+      "symbol_name": "NewEngineFromJSON",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:ParseFusionSpec",
+      "room_id": "pkg/alloy",
+      "symbol_name": "ParseFusionSpec",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:SourceModel",
+      "room_id": "pkg/alloy",
+      "symbol_name": "SourceModel",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::in:ToCoreEvent",
+      "room_id": "pkg/alloy",
+      "symbol_name": "ToCoreEvent",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::out:alloy/domain",
+      "room_id": "alloy",
+      "symbol_name": "out->alloy/domain",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy::out:alloy/gateway",
+      "room_id": "alloy",
+      "symbol_name": "out->alloy/gateway",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::out:alloy/domain",
+      "room_id": "alloy/gateway",
+      "symbol_name": "out->alloy/domain",
+      "direction": "outbound_port",
+      "has_circuit_breaker": false,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/gateway::out:alloy/persistence",
+      "room_id": "alloy/gateway",
+      "symbol_name": "out->alloy/persistence",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::out:alloy/domain",
+      "room_id": "alloy/persistence",
+      "symbol_name": "out->alloy/domain",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "cmd/alloy-go::out:pkg/alloy",
+      "room_id": "cmd/alloy-go",
+      "symbol_name": "out->pkg/alloy",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "internal/fusion::out:internal/domain",
+      "room_id": "internal/fusion",
+      "symbol_name": "out->internal/domain",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::out:internal/domain",
+      "room_id": "pkg/alloy",
+      "symbol_name": "out->internal/domain",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "pkg/alloy::out:internal/fusion",
+      "room_id": "pkg/alloy",
+      "symbol_name": "out->internal/fusion",
+      "direction": "outbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    }
+  ],
+  "circuit_breakers": [
+    {
+      "breaker_id": "alloy/domain::cb:AppliedCoercion",
+      "room_id": "alloy/domain",
+      "symbol_name": "AppliedCoercion",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:ArchivedExtraField",
+      "room_id": "alloy/domain",
+      "symbol_name": "ArchivedExtraField",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:ConservationRuleSpec",
+      "room_id": "alloy/domain",
+      "symbol_name": "ConservationRuleSpec",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:CoreEvent",
+      "room_id": "alloy/domain",
+      "symbol_name": "CoreEvent",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:CoreRecord",
+      "room_id": "alloy/domain",
+      "symbol_name": "CoreRecord",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:CorrelationKey",
+      "room_id": "alloy/domain",
+      "symbol_name": "CorrelationKey",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:DatasetContract",
+      "room_id": "alloy/domain",
+      "symbol_name": "DatasetContract",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:DatasetContractBundle",
+      "room_id": "alloy/domain",
+      "symbol_name": "DatasetContractBundle",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:EnumAliasEntry",
+      "room_id": "alloy/domain",
+      "symbol_name": "EnumAliasEntry",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:FieldCoercionSpec",
+      "room_id": "alloy/domain",
+      "symbol_name": "FieldCoercionSpec",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:FieldDiagnostic",
+      "room_id": "alloy/domain",
+      "symbol_name": "FieldDiagnostic",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:FusedLifecycleRecord",
+      "room_id": "alloy/domain",
+      "symbol_name": "FusedLifecycleRecord",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:LifecycleFusionSpec",
+      "room_id": "alloy/domain",
+      "symbol_name": "LifecycleFusionSpec",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:MalformedQuarantine",
+      "room_id": "alloy/domain",
+      "symbol_name": "MalformedQuarantine",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:NormalizationTrace",
+      "room_id": "alloy/domain",
+      "symbol_name": "NormalizationTrace",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:QaSentinelQuarantine",
+      "room_id": "alloy/domain",
+      "symbol_name": "QaSentinelQuarantine",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:RawWireFrame",
+      "room_id": "alloy/domain",
+      "symbol_name": "RawWireFrame",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:SchemaEvolutionProposal",
+      "room_id": "alloy/domain",
+      "symbol_name": "SchemaEvolutionProposal",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:StreamHealthSnapshot",
+      "room_id": "alloy/domain",
+      "symbol_name": "StreamHealthSnapshot",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:Tier1Outcome",
+      "room_id": "alloy/domain",
+      "symbol_name": "Tier1Outcome",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:ValidatedCoreEnvelope",
+      "room_id": "alloy/domain",
+      "symbol_name": "ValidatedCoreEnvelope",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:canonicalize_jcs_payload",
+      "room_id": "alloy/domain",
+      "symbol_name": "canonicalize_jcs_payload",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:clamp_reservoir_capacity",
+      "room_id": "alloy/domain",
+      "symbol_name": "clamp_reservoir_capacity",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:compile_contract_bundle",
+      "room_id": "alloy/domain",
+      "symbol_name": "compile_contract_bundle",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:compile_dataset_contract",
+      "room_id": "alloy/domain",
+      "symbol_name": "compile_dataset_contract",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:compute_error_fingerprint",
+      "room_id": "alloy/domain",
+      "symbol_name": "compute_error_fingerprint",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:compute_lane_bps",
+      "room_id": "alloy/domain",
+      "symbol_name": "compute_lane_bps",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:conservation_delta_minor",
+      "room_id": "alloy/domain",
+      "symbol_name": "conservation_delta_minor",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:derive_core_uuid_v5",
+      "room_id": "alloy/domain",
+      "symbol_name": "derive_core_uuid_v5",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:encode_jcs_arbitrary",
+      "room_id": "alloy/domain",
+      "symbol_name": "encode_jcs_arbitrary",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:fold_lexical_token",
+      "room_id": "alloy/domain",
+      "symbol_name": "fold_lexical_token",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:frame_raw_wire",
+      "room_id": "alloy/domain",
+      "symbol_name": "frame_raw_wire",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:fuse_lifecycle_events",
+      "room_id": "alloy/domain",
+      "symbol_name": "fuse_lifecycle_events",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:ingest_wire_with_model",
+      "room_id": "alloy/domain",
+      "symbol_name": "ingest_wire_with_model",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:is_qa_sentinel_token",
+      "room_id": "alloy/domain",
+      "symbol_name": "is_qa_sentinel_token",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:normalize_nfc_text",
+      "room_id": "alloy/domain",
+      "symbol_name": "normalize_nfc_text",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:run_tier1_airlock",
+      "room_id": "alloy/domain",
+      "symbol_name": "run_tier1_airlock",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:sha256_wire_digest",
+      "room_id": "alloy/domain",
+      "symbol_name": "sha256_wire_digest",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:sort_correlation_keys",
+      "room_id": "alloy/domain",
+      "symbol_name": "sort_correlation_keys",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:sum_decomposed_minor_units",
+      "room_id": "alloy/domain",
+      "symbol_name": "sum_decomposed_minor_units",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/domain::cb:verify_minor_unit_conservation",
+      "room_id": "alloy/domain",
+      "symbol_name": "verify_minor_unit_conservation",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:CliFusionResult",
+      "room_id": "alloy/gateway",
+      "symbol_name": "CliFusionResult",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:CliIngestResult",
+      "room_id": "alloy/gateway",
+      "symbol_name": "CliIngestResult",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:IngestBatchToolReport",
+      "room_id": "alloy/gateway",
+      "symbol_name": "IngestBatchToolReport",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:PreviewWireFrameReport",
+      "room_id": "alloy/gateway",
+      "symbol_name": "PreviewWireFrameReport",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:build_alloy_mcp_server",
+      "room_id": "alloy/gateway",
+      "symbol_name": "build_alloy_mcp_server",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:main",
+      "room_id": "alloy/gateway",
+      "symbol_name": "main",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:run_alloy_cli",
+      "room_id": "alloy/gateway",
+      "symbol_name": "run_alloy_cli",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:run_alloy_mcp_stdio",
+      "room_id": "alloy/gateway",
+      "symbol_name": "run_alloy_mcp_stdio",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/gateway::cb:seal_alloy_workspace",
+      "room_id": "alloy/gateway",
+      "symbol_name": "seal_alloy_workspace",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:PersistenceBatchSummary",
+      "room_id": "alloy/persistence",
+      "symbol_name": "PersistenceBatchSummary",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:QuarantineReplaySummary",
+      "room_id": "alloy/persistence",
+      "symbol_name": "QuarantineReplaySummary",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:append_jsonl_dispositions",
+      "room_id": "alloy/persistence",
+      "symbol_name": "append_jsonl_dispositions",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:load_jsonl_dispositions",
+      "room_id": "alloy/persistence",
+      "symbol_name": "load_jsonl_dispositions",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:load_jsonl_wire_frames",
+      "room_id": "alloy/persistence",
+      "symbol_name": "load_jsonl_wire_frames",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:persist_disposition_batch",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_disposition_batch",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:persist_fused_lifecycles",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_fused_lifecycles",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:persist_health_snapshot",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_health_snapshot",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:query_pending_malformed",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_pending_malformed",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:query_validated_envelopes",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_validated_envelopes",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:replay_quarantine_frames",
+      "room_id": "alloy/persistence",
+      "symbol_name": "replay_quarantine_frames",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "cmd/alloy-go::cb:BatchEvalRequest",
+      "room_id": "cmd/alloy-go",
+      "symbol_name": "BatchEvalRequest",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "cmd/alloy-go::cb:BatchEvalResponse",
+      "room_id": "cmd/alloy-go",
+      "symbol_name": "BatchEvalResponse",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:AppliedCoercion",
+      "room_id": "internal/domain",
+      "symbol_name": "AppliedCoercion",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:ArchivedExtraField",
+      "room_id": "internal/domain",
+      "symbol_name": "ArchivedExtraField",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:CanonicalizeJCS",
+      "room_id": "internal/domain",
+      "symbol_name": "CanonicalizeJCS",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:ComputeErrorFingerprint",
+      "room_id": "internal/domain",
+      "symbol_name": "ComputeErrorFingerprint",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:ConservationRuleSpec",
+      "room_id": "internal/domain",
+      "symbol_name": "ConservationRuleSpec",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:CoreEvent",
+      "room_id": "internal/domain",
+      "symbol_name": "CoreEvent",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:CorrelationKey",
+      "room_id": "internal/domain",
+      "symbol_name": "CorrelationKey",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:DatasetContract",
+      "room_id": "internal/domain",
+      "symbol_name": "DatasetContract",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:DatasetContractBundle",
+      "room_id": "internal/domain",
+      "symbol_name": "DatasetContractBundle",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:DeriveCoreUUIDv5",
+      "room_id": "internal/domain",
+      "symbol_name": "DeriveCoreUUIDv5",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:EnumAliasEntry",
+      "room_id": "internal/domain",
+      "symbol_name": "EnumAliasEntry",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:EvaluateStreamHealth",
+      "room_id": "internal/domain",
+      "symbol_name": "EvaluateStreamHealth",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:FieldCoercionSpec",
+      "room_id": "internal/domain",
+      "symbol_name": "FieldCoercionSpec",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:FieldDiagnostic",
+      "room_id": "internal/domain",
+      "symbol_name": "FieldDiagnostic",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:FoldLexicalToken",
+      "room_id": "internal/domain",
+      "symbol_name": "FoldLexicalToken",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:FrameRawWire",
+      "room_id": "internal/domain",
+      "symbol_name": "FrameRawWire",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:IngestWireFrame",
+      "room_id": "internal/domain",
+      "symbol_name": "IngestWireFrame",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:IsQaSentinelToken",
+      "room_id": "internal/domain",
+      "symbol_name": "IsQaSentinelToken",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:NormalizationTrace",
+      "room_id": "internal/domain",
+      "symbol_name": "NormalizationTrace",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:NormalizeNFCText",
+      "room_id": "internal/domain",
+      "symbol_name": "NormalizeNFCText",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:ParseContractBundleJSON",
+      "room_id": "internal/domain",
+      "symbol_name": "ParseContractBundleJSON",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:RawWireFrame",
+      "room_id": "internal/domain",
+      "symbol_name": "RawWireFrame",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:Sha256WireDigest",
+      "room_id": "internal/domain",
+      "symbol_name": "Sha256WireDigest",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:SortCorrelationKeys",
+      "room_id": "internal/domain",
+      "symbol_name": "SortCorrelationKeys",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/domain::cb:StreamDisposition",
+      "room_id": "internal/domain",
+      "symbol_name": "StreamDisposition",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/domain::cb:StreamHealthSnapshot",
+      "room_id": "internal/domain",
+      "symbol_name": "StreamHealthSnapshot",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/fusion::cb:CheckConservationDelta",
+      "room_id": "internal/fusion",
+      "symbol_name": "CheckConservationDelta",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/fusion::cb:FuseLifecycleEvents",
+      "room_id": "internal/fusion",
+      "symbol_name": "FuseLifecycleEvents",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/fusion::cb:FusedLifecycleRecord",
+      "room_id": "internal/fusion",
+      "symbol_name": "FusedLifecycleRecord",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/fusion::cb:LifecycleFusionSpec",
+      "room_id": "internal/fusion",
+      "symbol_name": "LifecycleFusionSpec",
+      "guard_kind": "strict_schema"
+    },
+    {
+      "breaker_id": "internal/fusion::cb:ParseFusionSpecJSON",
+      "room_id": "internal/fusion",
+      "symbol_name": "ParseFusionSpecJSON",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "internal/fusion::cb:SumDecomposedMinorUnits",
+      "room_id": "internal/fusion",
+      "symbol_name": "SumDecomposedMinorUnits",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:CanonicalizeJCS",
+      "room_id": "pkg/alloy",
+      "symbol_name": "CanonicalizeJCS",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:EvaluateHealth",
+      "room_id": "pkg/alloy",
+      "symbol_name": "EvaluateHealth",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:FrameWire",
+      "room_id": "pkg/alloy",
+      "symbol_name": "FrameWire",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:FromCoreEvent",
+      "room_id": "pkg/alloy",
+      "symbol_name": "FromCoreEvent",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:FuseLifecycles",
+      "room_id": "pkg/alloy",
+      "symbol_name": "FuseLifecycles",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:NewEngine",
+      "room_id": "pkg/alloy",
+      "symbol_name": "NewEngine",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:NewEngineFromJSON",
+      "room_id": "pkg/alloy",
+      "symbol_name": "NewEngineFromJSON",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:ParseFusionSpec",
+      "room_id": "pkg/alloy",
+      "symbol_name": "ParseFusionSpec",
+      "guard_kind": "boundary_guard"
+    },
+    {
+      "breaker_id": "pkg/alloy::cb:ToCoreEvent",
+      "room_id": "pkg/alloy",
+      "symbol_name": "ToCoreEvent",
+      "guard_kind": "boundary_guard"
+    }
+  ],
+  "buses": [
+    {
+      "bus_id": "alloy->alloy/domain",
+      "source_room": "alloy",
+      "target_room": "alloy/domain",
+      "port_symbols": [],
+      "call_count": 0,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "alloy->alloy/gateway",
+      "source_room": "alloy",
+      "target_room": "alloy/gateway",
+      "port_symbols": [],
+      "call_count": 0,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "alloy/gateway->alloy/domain",
+      "source_room": "alloy/gateway",
+      "target_room": "alloy/domain",
+      "port_symbols": [
+        "StreamDriftProfiler",
+        "encode_jcs_arbitrary",
+        "frame_raw_wire",
+        "fuse_lifecycle_events"
+      ],
+      "call_count": 5,
+      "has_breaker_guard": false,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "alloy/gateway->alloy/persistence",
+      "source_room": "alloy/gateway",
+      "target_room": "alloy/persistence",
+      "port_symbols": [
+        "QuarantineReplaySummary",
+        "load_jsonl_wire_frames",
+        "persist_disposition_batch",
+        "persist_fused_lifecycles",
+        "query_pending_malformed",
+        "query_validated_envelopes",
+        "replay_quarantine_frames"
+      ],
+      "call_count": 12,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "alloy/persistence->alloy/domain",
+      "source_room": "alloy/persistence",
+      "target_room": "alloy/domain",
+      "port_symbols": [],
+      "call_count": 0,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "cmd/alloy-go->pkg/alloy",
+      "source_room": "cmd/alloy-go",
+      "target_room": "pkg/alloy",
+      "port_symbols": [
+        "CanonicalizeJCS",
+        "EvaluateHealth",
+        "FuseLifecycles",
+        "NewEngine"
+      ],
+      "call_count": 4,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "internal/fusion->internal/domain",
+      "source_room": "internal/fusion",
+      "target_room": "internal/domain",
+      "port_symbols": [
+        "Sha256WireDigest",
+        "SortCorrelationKeys"
+      ],
+      "call_count": 2,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "pkg/alloy->internal/domain",
+      "source_room": "pkg/alloy",
+      "target_room": "internal/domain",
+      "port_symbols": [
+        "CanonicalizeJCS",
+        "ComputeErrorFingerprint",
+        "DeriveCoreUUIDv5",
+        "EvaluateStreamHealth",
+        "FrameRawWire",
+        "IngestWireFrame",
+        "ParseContractBundleJSON",
+        "Sha256WireDigest",
+        "SortCorrelationKeys"
+      ],
+      "call_count": 10,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    },
+    {
+      "bus_id": "pkg/alloy->internal/fusion",
+      "source_room": "pkg/alloy",
+      "target_room": "internal/fusion",
+      "port_symbols": [
+        "FuseLifecycleEvents",
+        "ParseFusionSpecJSON"
+      ],
+      "call_count": 2,
+      "has_breaker_guard": true,
+      "redline_status": "existing"
+    }
+  ],
+  "external_risers": [
+    {
+      "riser_id": "alloy/domain=>riser:external_package:icontract",
+      "room_id": "alloy/domain",
+      "kind": "external_package",
+      "target_name": "icontract",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/domain=>riser:external_package:jezz",
+      "room_id": "alloy/domain",
+      "kind": "external_package",
+      "target_name": "jezz",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/domain=>riser:external_package:pydantic",
+      "room_id": "alloy/domain",
+      "kind": "external_package",
+      "target_name": "pydantic",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/gateway=>riser:external_package:jezz",
+      "room_id": "alloy/gateway",
+      "kind": "external_package",
+      "target_name": "jezz",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/gateway=>riser:external_package:mcp",
+      "room_id": "alloy/gateway",
+      "kind": "external_package",
+      "target_name": "mcp",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/gateway=>riser:external_package:pydantic",
+      "room_id": "alloy/gateway",
+      "kind": "external_package",
+      "target_name": "pydantic",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/persistence=>riser:database_io:sqlite3",
+      "room_id": "alloy/persistence",
+      "kind": "database_io",
+      "target_name": "sqlite3",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/persistence=>riser:external_package:jezz",
+      "room_id": "alloy/persistence",
+      "kind": "external_package",
+      "target_name": "jezz",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/persistence=>riser:external_package:pydantic",
+      "room_id": "alloy/persistence",
+      "kind": "external_package",
+      "target_name": "pydantic",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "cmd/alloy-go=>riser:external_package:github.com/futileandstupid/alloy/pkg/alloy",
+      "room_id": "cmd/alloy-go",
+      "kind": "external_package",
+      "target_name": "github.com/futileandstupid/alloy/pkg/alloy",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "internal/fusion=>riser:external_package:github.com/futileandstupid/alloy/internal/domain",
+      "room_id": "internal/fusion",
+      "kind": "external_package",
+      "target_name": "github.com/futileandstupid/alloy/internal/domain",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "pkg/alloy=>riser:external_package:github.com/futileandstupid/alloy/internal/domain",
+      "room_id": "pkg/alloy",
+      "kind": "external_package",
+      "target_name": "github.com/futileandstupid/alloy/internal/domain",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "pkg/alloy=>riser:external_package:github.com/futileandstupid/alloy/internal/fusion",
+      "room_id": "pkg/alloy",
+      "kind": "external_package",
+      "target_name": "github.com/futileandstupid/alloy/internal/fusion",
+      "redline_status": "existing"
+    }
+  ],
+  "invariant_pins": [],
+  "redlines": [],
+  "netlist_digest": "sha256:464b1ce616fdbf215f63d15274a4a9b3d30891934f69c9bfd4242e69c1b9b6ff"
+}

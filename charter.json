@@ -1,0 +1,417 @@
+{
+  "charter_id": "CHR-ALLOY-01",
+  "title": "Alloy: Domain-Isolated Polyglot Multi-Tier Stream Purification, Canonical CoreEvent Envelope, and Lifecycle Fusion Engine",
+  "vision": "Domain-agnostic Python 3.14 (Pydantic v2) and Go 1.23+ framework for hostile stream normalization, canonical CoreRecord subclass inheritance with DI and dynamic plugin discovery, RFC 8785 JCS CoreEvent serialization, Union-Find transitive CorrelationKey fusion, and drift-profiled quarantine replay. Zero domain-specific schemas reside in core; external packages register CoreRecord subclasses discovered into an immutable SchemaCatalog and compiled into DatasetContractBundle JSON manifests executed natively by Python and Go.",
+  "reality_probe": {
+    "detected_manifests": [
+      "pyproject.toml"
+    ],
+    "detected_languages": [
+      "python"
+    ],
+    "existing_prod_modules": 14,
+    "declared_dependencies": [
+      "hypothesis",
+      "icontract",
+      "jezz",
+      "mcp",
+      "mypy",
+      "pydantic",
+      "pytest",
+      "pytest_asyncio",
+      "pytest_cov",
+      "ruff"
+    ],
+    "available_binaries": [
+      "gh",
+      "git",
+      "go",
+      "python3",
+      "uv"
+    ],
+    "missing_binaries": [],
+    "verified_packages": [
+      "hypothesis",
+      "icontract",
+      "jezz",
+      "mcp",
+      "pydantic"
+    ],
+    "missing_packages": [],
+    "evidence_digest": "sha256:fe566d023f443cfc4a767a69bee43a2a658d16352b3f59295ab0e64349c182e5"
+  },
+  "detected_triggers": [
+    "constrained_domain",
+    "external_boundary",
+    "universal"
+  ],
+  "resolutions": [
+    {
+      "axis": "domain_ontology",
+      "summary": "Isolate Alloy from domain schemas via immutable SchemaCatalog DI/discovery, 9-field SchemaVer + RFC 8785 JCS CoreEvent roundtrips, Union-Find transitive fusion, and drift-profiled quarantine replay.",
+      "decided_constraints": [
+        "Core package src/alloy and pkg/alloy contain zero business-domain models; external packages define CoreRecord subclasses injected or dynamically discovered into an immutable SchemaCatalog.",
+        "CoreEvent seals 9 canonical fields including SchemaVer (MODEL-REVISION-ADDITION) and RFC 8785 JCS + Unicode NFC payload; CoreRecord provides instance to_core_event and classmethod from_core_event roundtrips.",
+        "Tier 0-1 routes every frame into ValidatedCoreEnvelope (preserving Tier 0 ingested_at and outer NormalizationTrace), QaSentinelQuarantine, or MalformedQuarantine with deterministic error_fingerprint and archived extra fields.",
+        "Tier 3 executes Union-Find transitive CorrelationKey component stitching and Z3-proved integer minor-unit conservation, paired with bounded top-K drift profiling emitting SchemaEvolutionProposal records for quarantine replay."
+      ]
+    },
+    {
+      "axis": "hazard_mutation_policy",
+      "summary": "Enforce ContainedPath SQLite/JSONL transactions, bounded telemetry reservoirs, proposal-only schema evolution with explicit quarantine replay, and zero-bypass public GitHub rulesets.",
+      "decided_constraints": [
+        "Local SQLite and JSONL persistence operates under ContainedPath confinement, parameterized SQL queries, managed handles, bounded top-K reservoirs (JBC-FLT-006), and transactional rollback within 30s.",
+        "Drift profiling emits advisory SchemaEvolutionProposal records and heals held frames strictly via explicit replay-quarantine after contract updates, never auto-mutating canonical schemas at runtime.",
+        "CLI/MCP gateways default to dry-run inspection; public repository futileandstupid/alloy enforces zero-bypass main rulesets, secret scanning, push protection, and immutable release tags."
+      ]
+    },
+    {
+      "axis": "scope_and_exclusions",
+      "summary": "Deliver domain-isolated polyglot Python 3.14 + Go 1.23+ repository futileandstupid/alloy verified by 5 externalized test schemas and metamorphic synthesis; onboard into steward.",
+      "decided_constraints": [
+        "Deliver public polyglot repository futileandstupid/alloy with domain-isolated Python (alloy/domain, alloy/persistence, alloy/gateway) and Go (internal/domain, internal/fusion, pkg/alloy, cmd/alloy-go) compartments.",
+        "Validate against 5 orthogonal adversarial test schemas and a seeded Hypothesis metamorphic record synthesizer housed strictly under tests/schemas/ and tests/synthesizer.py.",
+        "Onboard futileandstupid/alloy into steward/fleet.toml and steward/catalog/ to satisfy steward#3; exclude live network brokers, distributed clusters, GUIs, and probabilistic matching in v0.1."
+      ]
+    }
+  ],
+  "hazard_policy": {
+    "mutation_posture": "transactional_rollback",
+    "allowed_uri_schemes": [
+      "env",
+      "keychain",
+      "pass",
+      "op"
+    ],
+    "requires_rollback_journal": true,
+    "rate_or_timeout_bound_sec": 30
+  },
+  "scope_exclusions": [
+    "Excludes business-domain schemas inside src/alloy or pkg/alloy; all concrete stream models reside in external user packages or tests/schemas/.",
+    "Excludes silent runtime auto-mutation of canonical schemas; schema evolution executes strictly via SchemaEvolutionProposal review and quarantine replay.",
+    "Excludes live external network brokers and remote databases (Kafka, Postgres, S3, HTTP), distributed clusters, GUIs, and probabilistic matching in v0.1."
+  ],
+  "mandate_queue": [
+    {
+      "mandate_id": "MND-ALLOY-01-CORE-AIRLOCK",
+      "title": "Permit 1: RFC 8785 JCS Primitives, 3-Lane Airlock, and Bidirectional CoreEvent Envelope",
+      "objective": "Implement domain-isolated primitives, RFC 8785 JCS canonicalizer, 3-lane Tier 0-1 airlock, and CoreRecord/CoreEvent bidirectional projection.",
+      "invariants": [
+        {
+          "invariant_id": "INV-001",
+          "statement": "Every RawWireFrame maps to exactly one ValidatedCoreEnvelope, QaSentinelQuarantine, or MalformedQuarantine with preserved wire_sha256, ingested_at, and deterministic error_fingerprint.",
+          "verification_symbol": "test_property_three_lane_airlock_total_conservation"
+        },
+        {
+          "invariant_id": "INV-002",
+          "statement": "CoreRecord subclasses enforce STRICT_FROZEN_CONFIG, SchemaVer versioning, RFC 8785 JCS + Unicode NFC canonical payload serialization, and lossless to_core_event and from_core_event roundtrips.",
+          "verification_symbol": "test_property_core_event_jcs_roundtrip_and_metamorphic_invariance"
+        }
+      ],
+      "write_scopes": [
+        {
+          "scope_id": "scope_py_domain_core",
+          "owned_files": [
+            "src/alloy/domain/__init__.py",
+            "tests/schemas/edge_models.py",
+            "src/alloy/__init__.py",
+            "tests/synthesizer.py",
+            "src/alloy/domain/airlock.py",
+            "src/alloy/domain/core.py",
+            "src/alloy/domain/primitives.py",
+            "tests/test_domain_airlock_and_core.py",
+            "tests/__init__.py",
+            "tests/schemas/__init__.py"
+          ],
+          "contract_symbols": [
+            "canonicalize_jcs_payload",
+            "sum_decomposed_minor_units",
+            "conservation_delta_minor",
+            "frame_raw_wire",
+            "CoreEvent",
+            "CoreRecord"
+          ],
+          "depends_on": []
+        }
+      ],
+      "required_dependencies": [],
+      "consultation_targets": [],
+      "out_of_scope": [],
+      "open_ambiguities": []
+    },
+    {
+      "mandate_id": "MND-ALLOY-02-REGISTRY-FUSION",
+      "title": "Permit 2: SchemaCatalog DI & Discovery, Union-Find Fusion, and Drift Telemetry Engine",
+      "objective": "Implement immutable SchemaCatalog DI/discovery, DatasetContractBundle compiler, Union-Find transitive lifecycle fusion, and bounded drift/performance telemetry.",
+      "invariants": [
+        {
+          "invariant_id": "INV-003",
+          "statement": "SchemaCatalog discovers concrete CoreRecord descendants across packages and entry points while skipping abstract intermediates, rejecting collisions, hydrating CoreEvent polymorphically, and exporting DatasetContractBundle JSON.",
+          "verification_symbol": "test_schema_catalog_discovery_di_and_bundle_export"
+        },
+        {
+          "invariant_id": "INV-004",
+          "statement": "Union-Find transitive CorrelationKey resolution correlates multi-hop events across non-overlapping intermediate keys and verifies Z3-proved integer minor-unit conservation.",
+          "verification_symbol": "test_transitive_union_find_fusion_and_minor_unit_conservation"
+        },
+        {
+          "invariant_id": "INV-005",
+          "statement": "Bounded top-K drift profiling classifies novel enum tokens and archived extra fields into SchemaEvolutionProposal candidates without mutating canonical schemas in memory.",
+          "verification_symbol": "test_drift_profiler_proposals_and_reservoir_bounds"
+        }
+      ],
+      "write_scopes": [
+        {
+          "scope_id": "scope_py_registry_fusion",
+          "owned_files": [
+            "src/alloy/domain/fusion.py",
+            "src/alloy/domain/registry.py",
+            "src/alloy/domain/telemetry.py",
+            "tests/test_registry_fusion_and_telemetry.py"
+          ],
+          "contract_symbols": [
+            "SchemaCatalog",
+            "compile_contract_bundle",
+            "fuse_lifecycle_events",
+            "StreamDriftProfiler"
+          ],
+          "depends_on": []
+        }
+      ],
+      "required_dependencies": [],
+      "consultation_targets": [],
+      "out_of_scope": [],
+      "open_ambiguities": []
+    },
+    {
+      "mandate_id": "MND-ALLOY-03-PERSISTENCE-GATEWAY",
+      "title": "Permit 3: Confined SQLite/JSONL Store, Quarantine Replay, CLI, and Stdio MCP Server",
+      "objective": "Implement confined SQLite/JSONL 3-lane persistence, quarantine replay self-healing, CLI, and stdio MCP server.",
+      "invariants": [
+        {
+          "invariant_id": "INV-006",
+          "statement": "Transactional SQLite persistence stores 3-lane dispositions, health snapshots, and drift proposals with parameterized SQL and heals MalformedQuarantine via replay-quarantine while preserving Tier 0 ingested_at.",
+          "verification_symbol": "test_sqlite_persistence_and_quarantine_replay_self_healing"
+        },
+        {
+          "invariant_id": "INV-007",
+          "statement": "Alloy CLI and stdio MCP server accept injected SchemaCatalog targets, default to dry-run inspection, and gate sink writes on explicit apply authorization.",
+          "verification_symbol": "test_cli_and_mcp_dry_run_and_apply_gate"
+        }
+      ],
+      "write_scopes": [
+        {
+          "scope_id": "scope_py_persistence",
+          "owned_files": [
+            "src/alloy/persistence/__init__.py",
+            "src/alloy/persistence/jsonl_sink.py",
+            "tests/test_persistence_and_replay.py",
+            "src/alloy/persistence/sqlite_store.py"
+          ],
+          "contract_symbols": [
+            "persist_disposition_batch",
+            "replay_quarantine_frames",
+            "persist_health_snapshot",
+            "append_jsonl_dispositions"
+          ],
+          "depends_on": []
+        },
+        {
+          "scope_id": "scope_py_gateway",
+          "owned_files": [
+            "tests/test_gateway_cli_and_mcp.py",
+            "src/alloy/gateway/mcp_server.py",
+            "src/alloy/__main__.py",
+            "src/alloy/gateway/__init__.py",
+            "src/alloy/gateway/cli.py"
+          ],
+          "contract_symbols": [
+            "run_alloy_cli",
+            "build_alloy_mcp_server"
+          ],
+          "depends_on": [
+            "scope_py_persistence"
+          ]
+        }
+      ],
+      "required_dependencies": [],
+      "consultation_targets": [],
+      "out_of_scope": [],
+      "open_ambiguities": []
+    },
+    {
+      "mandate_id": "MND-ALLOY-04-GO-PARITY",
+      "title": "Permit 4: First-Class Go SDK, RFC 8785 Airlock, Union-Find Fusion, and 5-Schema Parity Suite",
+      "objective": "Implement native Go RFC 8785 JCS serializer, DatasetContractBundle airlock, Union-Find reconciler, generic pkg/alloy SDK, alloy-go CLI, and 5-schema cross-language conformance suite.",
+      "invariants": [
+        {
+          "invariant_id": "INV-008",
+          "statement": "Go DatasetContractBundle engine enforces DisallowUnknownFields, explicit Validate contracts, generic ToCoreEvent and FromCoreEvent roundtrips, and zero runtime Python dependency.",
+          "verification_symbol": "TestGoEngineContractDecodeAndGenericRoundtrip"
+        },
+        {
+          "invariant_id": "INV-009",
+          "statement": "Python Pydantic v2 and Go pkg/alloy produce byte-identical RFC 8785 JCS payloads, content_hash, UUIDv5 core_uuid, error_fingerprint, Union-Find fusion verdicts, and health metrics across all 5 adversarial test schemas.",
+          "verification_symbol": "test_python_and_go_byte_identical_conformance_five_schemas"
+        }
+      ],
+      "write_scopes": [
+        {
+          "scope_id": "scope_go_runtime",
+          "owned_files": [
+            "cmd/alloy-go/main.go",
+            "internal/fusion/reconciler.go",
+            "pkg/alloy/sdk_test.go",
+            "internal/fusion/reconciler_test.go",
+            "pkg/alloy/sdk.go",
+            "go.mod",
+            "internal/domain/airlock.go",
+            "internal/domain/contract.go",
+            "tests/test_polyglot_python_go_parity.py",
+            "internal/domain/jcs.go",
+            "internal/domain/airlock_test.go"
+          ],
+          "contract_symbols": [
+            "CanonicalizeJCS",
+            "ParseContractBundleJSON",
+            "IngestWireFrame",
+            "CheckConservationDelta",
+            "FuseLifecycleEvents"
+          ],
+          "depends_on": []
+        }
+      ],
+      "required_dependencies": [],
+      "consultation_targets": [],
+      "out_of_scope": [],
+      "open_ambiguities": []
+    }
+  ],
+  "mandate_dependencies": [
+    {
+      "mandate_id": "MND-ALLOY-02-REGISTRY-FUSION",
+      "depends_on": "MND-ALLOY-01-CORE-AIRLOCK"
+    },
+    {
+      "mandate_id": "MND-ALLOY-03-PERSISTENCE-GATEWAY",
+      "depends_on": "MND-ALLOY-02-REGISTRY-FUSION"
+    },
+    {
+      "mandate_id": "MND-ALLOY-04-GO-PARITY",
+      "depends_on": "MND-ALLOY-02-REGISTRY-FUSION"
+    },
+    {
+      "mandate_id": "MND-ALLOY-04-GO-PARITY",
+      "depends_on": "MND-ALLOY-03-PERSISTENCE-GATEWAY"
+    }
+  ],
+  "lot_line_assessments": [
+    {
+      "mandate_id": "MND-ALLOY-01-CORE-AIRLOCK",
+      "disposition": "in_package",
+      "existing_prod_modules": 14,
+      "projected_package_modules": 5,
+      "max_package_modules": 100,
+      "exceeds_package_ceiling": false,
+      "projected_compartment_modules": 4,
+      "max_compartment_modules": 35,
+      "exceeds_compartment_ceiling": false,
+      "inbound_core_importers": 0,
+      "is_zero_fan_in_satellite": true,
+      "public_api_sufficient": true,
+      "net_new_runtime_deps": [],
+      "baseline_triggers": [
+        "constrained_domain",
+        "external_boundary",
+        "universal"
+      ],
+      "mandate_triggers": [
+        "universal",
+        "verification_suite"
+      ],
+      "escalated_triggers": [],
+      "rationale": "Mandate fits within JBC-COG-006 floorplate ceilings without uncontained satellite shear."
+    },
+    {
+      "mandate_id": "MND-ALLOY-02-REGISTRY-FUSION",
+      "disposition": "in_package",
+      "existing_prod_modules": 14,
+      "projected_package_modules": 3,
+      "max_package_modules": 100,
+      "exceeds_package_ceiling": false,
+      "projected_compartment_modules": 3,
+      "max_compartment_modules": 35,
+      "exceeds_compartment_ceiling": false,
+      "inbound_core_importers": 0,
+      "is_zero_fan_in_satellite": true,
+      "public_api_sufficient": true,
+      "net_new_runtime_deps": [],
+      "baseline_triggers": [
+        "constrained_domain",
+        "external_boundary",
+        "universal"
+      ],
+      "mandate_triggers": [
+        "universal",
+        "verification_suite"
+      ],
+      "escalated_triggers": [],
+      "rationale": "Mandate fits within JBC-COG-006 floorplate ceilings without uncontained satellite shear."
+    },
+    {
+      "mandate_id": "MND-ALLOY-03-PERSISTENCE-GATEWAY",
+      "disposition": "in_package",
+      "existing_prod_modules": 14,
+      "projected_package_modules": 7,
+      "max_package_modules": 100,
+      "exceeds_package_ceiling": false,
+      "projected_compartment_modules": 3,
+      "max_compartment_modules": 35,
+      "exceeds_compartment_ceiling": false,
+      "inbound_core_importers": 0,
+      "is_zero_fan_in_satellite": true,
+      "public_api_sufficient": true,
+      "net_new_runtime_deps": [],
+      "baseline_triggers": [
+        "constrained_domain",
+        "external_boundary",
+        "universal"
+      ],
+      "mandate_triggers": [
+        "constrained_domain",
+        "external_boundary",
+        "universal",
+        "verification_suite"
+      ],
+      "escalated_triggers": [],
+      "rationale": "Mandate fits within JBC-COG-006 floorplate ceilings without uncontained satellite shear."
+    },
+    {
+      "mandate_id": "MND-ALLOY-04-GO-PARITY",
+      "disposition": "in_package",
+      "existing_prod_modules": 14,
+      "projected_package_modules": 4,
+      "max_package_modules": 100,
+      "exceeds_package_ceiling": false,
+      "projected_compartment_modules": 1,
+      "max_compartment_modules": 35,
+      "exceeds_compartment_ceiling": false,
+      "inbound_core_importers": 0,
+      "is_zero_fan_in_satellite": true,
+      "public_api_sufficient": true,
+      "net_new_runtime_deps": [],
+      "baseline_triggers": [
+        "constrained_domain",
+        "external_boundary",
+        "universal"
+      ],
+      "mandate_triggers": [
+        "universal",
+        "verification_suite"
+      ],
+      "escalated_triggers": [],
+      "rationale": "Mandate fits within JBC-COG-006 floorplate ceilings without uncontained satellite shear."
+    }
+  ],
+  "charter_seal": "sha256:69588bb20f4717f01efc24ab1de237bd76af2ab7554604a036555523e35a0a45"
+}
