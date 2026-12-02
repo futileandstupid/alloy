@@ -54,7 +54,7 @@ jobs:
           uv run pytest --cov=alloy --cov-fail-under=92
 
       - name: Enforce Jezz Polyglot JBC v1.3, Blueprint LVS, Z3 Proofs, and PCE Dossier Seal
-        uses: futileandstupid/jezz@v0.6.1
+        uses: futileandstupid/jezz@v0.7.0
         with:
           mode: ${{ github.event_name == 'pull_request' && 'both' || 'full' }}
           language: "python,go"
