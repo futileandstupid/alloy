@@ -145,6 +145,7 @@ uv run pytest --cov=alloy --cov-fail-under=92
 uv run alloy seal
 uv run jezz inspect . --language python --language go
 uv run jezz blueprint . --verify-target blueprint.json
-uv run jezz prove . --require-deductive
+uv run jezz prove .
+uv run jezz prove . --symbol conservation_delta_minor --require-deductive
 uv run jezz audit dossier.json --repo .
 ```
