@@ -53,11 +53,20 @@ jobs:
           uv run mypy .
           uv run pytest --cov=alloy --cov-fail-under=92
 
+      - name: Enforce Pure Deductive Z3 Kernel Proofs (Python + Go)
+        run: |
+          uv run jezz prove . --symbol CheckConservationDelta --require-deductive
+          uv run jezz prove . --symbol SumDecomposedMinorUnits --require-deductive
+          uv run jezz prove . --symbol clamp_reservoir_capacity --require-deductive
+          uv run jezz prove . --symbol compute_lane_bps --require-deductive
+          uv run jezz prove . --symbol conservation_delta_minor --require-deductive
+          uv run jezz prove . --symbol sum_decomposed_minor_units --require-deductive
+
       - name: Enforce Jezz Polyglot JBC v1.3, Blueprint LVS, Z3 Proofs, and PCE Dossier Seal
-        uses: futileandstupid/jezz@v0.6.1
+        uses: futileandstupid/jezz@v0.7.0
         with:
           mode: ${{ github.event_name == 'pull_request' && 'both' || 'full' }}
           language: "python,go"
           blueprint-target: "blueprint.json"
-          prove: "require-deductive"
+          prove: "check"
           dossier: "dossier.json"

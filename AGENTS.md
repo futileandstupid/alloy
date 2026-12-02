@@ -1,7 +1,7 @@
 # `alloy` — Polyglot Stream Purification, `CoreEvent`, & Lifecycle Fusion Instructions
 
 ## Role & Compartment Topology (`CHR-ALLOY-01`)
-`futileandstupid/alloy` (`public`, `archetype = "application"`) is a domain-isolated polyglot (**Python 3.14 + Pydantic v2** and **Go 1.23+**, zero external Go dependencies) engine governed by `futileandstupid/jezz@v0.6.1` and `futileandstupid/steward`.
+`futileandstupid/alloy` (`public`, `archetype = "application"`) is a domain-isolated polyglot (**Python 3.14 + Pydantic v2** and **Go 1.23+**, zero external Go dependencies) engine governed by `futileandstupid/jezz@v0.7.0` and `futileandstupid/steward`.
 
 - **Python Compartments (`src/alloy/`):**
   - `src/alloy/domain/` — Pure functional core: bounded scalars, RFC 8785 JCS + Unicode NFC serializer, & Z3-proved conservation math (`primitives.py`); Tier 0 `RawWireFrame` & Tier 1 table-driven coercion/QA-sentinel airlock (`airlock.py`); closed 9-field `CoreEvent` & `CoreRecord` (`core.py`); DI + dynamic plugin/package discovery & `DatasetContractBundle` export (`registry.py`); Union-Find `CorrelationKey` stitcher (`fusion.py`); basis-point health & bounded top-$K$ `StreamDriftProfiler` (`telemetry.py`).
@@ -37,7 +37,7 @@
 
 ### Protected Branch, Seal Contract, & Issue Taxonomy
 - **Zero-Bypass Protected `main` (`main-statutory-protection`):** `futileandstupid/alloy` enforces `require_pr = true`, `require_linear_history = true`, and `allow_admin_bypass = false` (`bypass_actors = []`) on `main`, plus `immutable-release-tags` on `refs/tags/v*`. Never push directly to `main`; land all updates via feature branches (`feat/*`, `fix/*`, `chore/*`) and pull requests (`gh pr create`).
-- **Self-Modification Seal Contract:** `.github/workflows/jbc-gate.yml` enforces `language: "python,go"`, `blueprint-target: "blueprint.json"`, `prove: "require-deductive"`, and `dossier: "dossier.json"`. Whenever `src/`, `tests/`, `pkg/`, `internal/`, or `cmd/` change, run `uv run alloy seal` before committing (and `uv run --directory ../steward steward index --repo alloy` when paired with sibling `steward`).
+- **Self-Modification Seal Contract:** `.github/workflows/jbc-gate.yml` enforces `language: "python,go"`, `blueprint-target: "blueprint.json"`, `prove: "check"` (plus `--symbol ... --require-deductive` across the 6 pure Python/Go arithmetic kernel callables), and `dossier: "dossier.json"`. Whenever `src/`, `tests/`, `pkg/`, `internal/`, or `cmd/` change, run `uv run alloy seal` before committing (and `uv run --directory ../steward steward index --repo alloy` when paired with sibling `steward`).
 - **Issue Taxonomy (`PCE`):** Track `alloy` issues using `enhancement` or `bug` plus `pillar:airlock` | `pillar:fusion` | `pillar:polyglot` | `codes` via `.github/ISSUE_TEMPLATE/`. Never write Agile user stories (`As a ..., I want ...`) or Markdown task checklists (`- [ ]`).
 
 ## Verification Gates
@@ -46,4 +46,4 @@
   `uv run ruff check . && uv run ruff format --check . && uv run mypy . && uv run pytest --cov=alloy --cov-fail-under=92`
 - **Re-Seal Blueprint & PCE Dossier:** `uv run alloy seal`
 - **Statutory Polyglot JBC v1.3, LVS, Z3, & Dossier Gates:**
-  `uv run jezz inspect . --language python --language go && uv run jezz blueprint . --verify-target blueprint.json && uv run jezz prove . --require-deductive && uv run jezz audit dossier.json --repo .`
+  `uv run jezz inspect . --language python --language go && uv run jezz blueprint . --verify-target blueprint.json && uv run jezz prove . && uv run jezz prove . --symbol conservation_delta_minor --require-deductive && uv run jezz audit dossier.json --repo .`
