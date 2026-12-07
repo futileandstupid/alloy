@@ -2,6 +2,7 @@
 
 import importlib
 import importlib.metadata
+import importlib.util
 import pkgutil
 from collections import deque
 from collections.abc import Mapping, Sequence
@@ -49,11 +50,14 @@ def _walk_and_import_packages(package_names: Sequence[str]) -> None:
     budget = LoopBudget(max_steps=1024)
     for pkg_name in package_names:
         budget.tick()
-        mod = importlib.import_module(pkg_name)
-        mod_paths = getattr(mod, "__path__", None)
-        if mod_paths is None:
+        importlib.import_module(pkg_name)
+        spec = importlib.util.find_spec(pkg_name)
+        if spec is None or spec.submodule_search_locations is None:
             continue
-        for mod_info in pkgutil.walk_packages(mod_paths, prefix=f"{pkg_name}."):
+        for mod_info in pkgutil.walk_packages(
+            spec.submodule_search_locations,
+            prefix=f"{pkg_name}.",
+        ):
             budget.tick()
             importlib.import_module(mod_info.name)
 
