@@ -42,7 +42,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "icontract", specifier = ">=2.7.3" },
-    { name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.7.0" },
+    { name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.8.1" },
     { name = "mcp", specifier = ">=2.3.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
 ]
@@ -889,8 +889,8 @@ wheels = [
 
 [[package]]
 name = "jezz"
-version = "0.7.0"
-source = { git = "https://github.com/futileandstupid/jezz.git?tag=v0.7.0#1ce1b7a21215e210c8f6a6dc3f644785ea4db278" }
+version = "0.8.1"
+source = { git = "https://github.com/futileandstupid/jezz.git?tag=v0.8.1#36d0e039424637782ccbc588164d7d8130802e0d" }
 dependencies = [
     { name = "icontract" },
     { name = "mcp" },
