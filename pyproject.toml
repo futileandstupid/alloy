@@ -11,13 +11,13 @@ license = "Apache-2.0"
 requires-python = ">=3.14"
 dependencies = [
     "icontract>=2.7.3",
-    "jezz>=0.8.3",
+    "jezz>=0.8.5",
     "mcp>=2.3.0",
     "pydantic>=2.14.4",
 ]
 
 [tool.uv.sources]
-jezz = { git = "https://github.com/futileandstupid/jezz.git", tag = "v0.8.3" }
+jezz = { git = "https://github.com/futileandstupid/jezz.git", tag = "v0.8.5" }
 
 [project.scripts]
 alloy = "alloy.gateway.cli:main"
