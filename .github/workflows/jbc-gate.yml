@@ -63,7 +63,7 @@ jobs:
           uv run jezz prove . --symbol sum_decomposed_minor_units --require-deductive
 
       - name: Enforce Jezz Polyglot JBC v1.3, Blueprint LVS, Z3 Proofs, and PCE Dossier Seal
-        uses: futileandstupid/jezz@v0.8.2
+        uses: futileandstupid/jezz@v0.8.3
         with:
           mode: ${{ github.event_name == 'pull_request' && 'both' || 'full' }}
           language: "python,go"
