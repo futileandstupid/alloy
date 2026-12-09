@@ -1,7 +1,7 @@
 # `alloy` — Polyglot Stream Purification, `CoreEvent`, & Lifecycle Fusion Instructions
 
 ## Role & Compartment Topology (`CHR-ALLOY-01`)
-`futileandstupid/alloy` (`public`, `archetype = "application"`) is a domain-isolated polyglot (**Python 3.14 + Pydantic v2** and **Go 1.23+**, zero external Go dependencies) engine governed by `futileandstupid/jezz@v0.8.2` and `futileandstupid/steward`.
+`futileandstupid/alloy` (`public`, `archetype = "application"`) is a domain-isolated polyglot (**Python 3.14 + Pydantic v2** and **Go 1.23+**, zero external Go dependencies) engine governed by `futileandstupid/jezz@v0.8.3` and `futileandstupid/steward`.
 
 - **Python Compartments (`src/alloy/`):**
   - `src/alloy/domain/` — Pure functional core: bounded scalars, RFC 8785 JCS + Unicode NFC serializer, & Z3-proved conservation math (`primitives.py`); Tier 0 `RawWireFrame` & Tier 1 table-driven coercion/QA-sentinel airlock (`airlock.py`); closed 9-field `CoreEvent` & `CoreRecord` (`core.py`); DI + dynamic plugin/package discovery & `DatasetContractBundle` export (`registry.py`); Union-Find `CorrelationKey` stitcher (`fusion.py`); basis-point health & bounded top-$K$ `StreamDriftProfiler` (`telemetry.py`).
