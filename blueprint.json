@@ -427,7 +427,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "AlloyFieldMeta",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -475,7 +475,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "CoercionKind",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -563,7 +563,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "DispositionLane",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -579,7 +579,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "FailureCode",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -603,7 +603,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "FieldKind",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -619,7 +619,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "FusionVerdict",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -635,7 +635,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "InferredValueKind",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -683,7 +683,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "ProposalKind",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -715,7 +715,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "SchemaCatalog",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -755,7 +755,7 @@
       "room_id": "alloy/domain",
       "symbol_name": "StreamDriftProfiler",
       "direction": "inbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -1507,7 +1507,7 @@
       "room_id": "alloy/gateway",
       "symbol_name": "out->alloy/domain",
       "direction": "outbound_port",
-      "has_circuit_breaker": false,
+      "has_circuit_breaker": true,
       "redline_status": "existing"
     },
     {
@@ -2215,7 +2215,7 @@
         "fuse_lifecycle_events"
       ],
       "call_count": 5,
-      "has_breaker_guard": false,
+      "has_breaker_guard": true,
       "redline_status": "existing"
     },
     {
@@ -2397,5 +2397,5 @@
   ],
   "invariant_pins": [],
   "redlines": [],
-  "netlist_digest": "sha256:464b1ce616fdbf215f63d15274a4a9b3d30891934f69c9bfd4242e69c1b9b6ff"
+  "netlist_digest": "sha256:653e0648d42038a1ee1b2e319099134b8374d9026dc17b6c88e88abdf12eb17f"
 }
