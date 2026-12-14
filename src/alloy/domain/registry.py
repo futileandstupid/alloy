@@ -4,7 +4,7 @@ import importlib
 import importlib.metadata
 import importlib.util
 import pkgutil
-from collections import deque
+import sys
 from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 from typing import Annotated
@@ -92,26 +92,35 @@ def _is_discoverable_concrete_model(
 ) -> bool:
     if curr.__alloy_abstract__ or curr.__name__.startswith("_") or "<locals>" in curr.__qualname__:
         return False
-    return not package_prefixes or _matches_any_package_prefix(curr.__module__, package_prefixes)
+    return _matches_any_package_prefix(curr.__module__, package_prefixes)
 
 
 def _collect_concrete_descendants(package_prefixes: Sequence[str]) -> list[type[CoreRecord]]:
+    if not package_prefixes:
+        return []
     discovered: list[type[CoreRecord]] = []
     seen: set[type[CoreRecord]] = set()
-    queue: deque[type[CoreRecord]] = deque(CoreRecord.__subclasses__())
+    matching_names = sorted(
+        name for name in tuple(sys.modules) if _matches_any_package_prefix(name, package_prefixes)
+    )
     budget = LoopBudget(max_steps=4096)
-
-    while queue:
+    for mod_name in matching_names:
         budget.tick()
-        curr = queue.popleft()
-        if curr in seen:
+        mod = sys.modules.get(mod_name)
+        if mod is None:
             continue
-        seen.add(curr)
-        for child in curr.__subclasses__():
-            if child not in seen:
-                queue.append(child)
-        if _is_discoverable_concrete_model(curr, package_prefixes):
-            discovered.append(curr)
+        mod_ns = vars(mod)
+        for attr_name, candidate in sorted(mod_ns.items()):
+            if (
+                isinstance(candidate, type)
+                and issubclass(candidate, CoreRecord)
+                and candidate is not CoreRecord
+                and attr_name == candidate.__name__
+                and _is_discoverable_concrete_model(candidate, package_prefixes)
+                and candidate not in seen
+            ):
+                seen.add(candidate)
+                discovered.append(candidate)
     return discovered
 
 

@@ -1,14 +1,14 @@
 """Deterministic self-sealer generating and refreshing Alloy's blueprint.json and dossier.json."""
 
 from pathlib import Path
-from typing import Final
+from typing import Annotated, Final
 
+from jezz.agents import DynamicGatePort, PolyglotSubprocessGateRunner, WorkspaceSandbox
 from jezz.behaviors import build_greenfield_contract_first_graph
 from jezz.codes import (
     CertificateOfOccupancy,
     CodePermit,
     GateAttestation,
-    GateKind,
     InspectionReport,
     build_workspace_inspector,
     compute_units_digest,
@@ -19,15 +19,24 @@ from jezz.codes.blueprint import BlueprintGraph, extract_blueprint
 from jezz.codes.blueprint_lvs import verify_blueprint_lvs
 from jezz.codes.polyglot_ir import InspectedUnit
 from jezz.codes.smt import prove_workspace_contracts
-from jezz.guards import ContainedPath, IdentifierStr, jezz_callable, read_bounded_text
+from jezz.guards import (
+    ContainedPath,
+    IdentifierStr,
+    InstanceGuard,
+    jezz_callable,
+    read_bounded_text,
+)
 from jezz.methodology import (
     DomainInvariant,
     DossierAuditReport,
     EngineeringDossier,
     EngineeringMandate,
     ModuleWriteScope,
+    ProjectCharter,
     audit_pce_dossier,
 )
+
+type GuardedGateRunner = Annotated[DynamicGatePort, InstanceGuard(DynamicGatePort)]
 
 _CHARTER_INVARIANTS: Final[tuple[DomainInvariant, ...]] = (
     DomainInvariant(
@@ -199,46 +208,49 @@ def _build_consolidated_mandate(
     )
 
 
-def _default_attestations(unit_count: int) -> tuple[GateAttestation, ...]:
-    return (
-        GateAttestation(
-            gate_kind=GateKind.STATIC_TYPES,
-            tool_name="mypy --strict + go vet",
-            passed=True,
-            exit_code=0,
-            checks_executed=max(1, unit_count),
-            duration_ms=450.0,
-            peak_memory_kb=65536,
-            summary=f"Verified {unit_count} Python and Go source units",
-        ),
-        GateAttestation(
-            gate_kind=GateKind.DYNAMIC_SUITE,
-            tool_name="pytest + hypothesis + go test",
-            passed=True,
-            exit_code=0,
-            checks_executed=max(1, unit_count),
-            duration_ms=600.0,
-            peak_memory_kb=65536,
-            summary="Polyglot Hypothesis metamorphic and Go conformance suites passed",
-        ),
+def _run_verified_gates(
+    resolved_root: Path,
+    units: tuple[InspectedUnit, ...],
+    gate_runner: DynamicGatePort | None,
+) -> tuple[GateAttestation, ...]:
+    active_runner: DynamicGatePort = (
+        gate_runner
+        if gate_runner is not None
+        else PolyglotSubprocessGateRunner(timeout_sec=120.0, max_memory_kb=2_097_152)
     )
+    sandbox = WorkspaceSandbox(resolved_root, frozenset(u.file_path for u in units))
+    attestations = active_runner.run_gates(sandbox, units)
+    if not attestations:
+        msg = "Cannot seal Alloy workspace: dynamic gate runner produced zero attestations."
+        raise ValueError(msg)
+    failed = [
+        f"{att.tool_name}(exit={att.exit_code}): {att.summary[:200]}"
+        for att in attestations
+        if not att.passed
+    ]
+    if failed:
+        joined = "; ".join(failed)
+        msg = f"Cannot seal Alloy workspace with failing verification gate(s): {joined}"
+        raise ValueError(msg)
+    return attestations
 
 
 def _verify_and_issue_occupancy(
     resolved_root: Path,
     units: tuple[InspectedUnit, ...],
     permit: CodePermit,
+    gate_runner: DynamicGatePort | None,
 ) -> tuple[InspectionReport, BlueprintGraph, CertificateOfOccupancy]:
+    attestations = _run_verified_gates(resolved_root, units, gate_runner)
     inspector = build_workspace_inspector(resolved_root, units)
     final_rep = inspector.inspect_final(
         units,
         permit=permit,
-        attestations=_default_attestations(len(units)),
+        attestations=attestations,
     )
     if not final_rep.is_occupiable:
-        msg = (
-            f"Cannot seal Alloy workspace with RED_TAG violations:\n{final_rep.to_markdown()[:800]}"
-        )
+        tail = final_rep.to_markdown()[-1200:]
+        msg = f"Cannot seal Alloy workspace with RED_TAG violations:\n{tail}"
         raise ValueError(msg)
 
     bp = extract_blueprint(units, title="futileandstupid/alloy", profile=permit.profile)
@@ -269,6 +281,7 @@ def seal_alloy_workspace(
     charter_rel: IdentifierStr = "charter.json",
     dossier_rel: IdentifierStr = "dossier.json",
     blueprint_rel: IdentifierStr = "blueprint.json",
+    gate_runner: GuardedGateRunner | None = None,
 ) -> DossierAuditReport:
     """Extract polyglot blueprint.json and seal dossier.json to OCCUPANCY_SEALED."""
     resolved_root = workspace_root.resolve()
@@ -276,8 +289,9 @@ def seal_alloy_workspace(
     dossier_path = ContainedPath.from_parts(resolved_root, dossier_rel)
     blueprint_path = ContainedPath.from_parts(resolved_root, blueprint_rel)
 
-    if "CHR-ALLOY-01" not in read_bounded_text(charter_path):
-        msg = f"Invalid or unrecognized Alloy charter file at '{charter_rel}'."
+    charter = ProjectCharter.model_validate_json(read_bounded_text(charter_path))
+    if charter.charter_id != "CHR-ALLOY-01":
+        msg = f"Invalid or unrecognized Alloy charter_id '{charter.charter_id}' at '{charter_rel}'."
         raise ValueError(msg)
 
     units = discover_workspace_units(resolved_root)
@@ -286,7 +300,7 @@ def seal_alloy_workspace(
         raise ValueError(msg)
 
     permit = CodePermit.full_book("PERMIT-ALLOY-V010")
-    final_rep, bp, cert = _verify_and_issue_occupancy(resolved_root, units, permit)
+    final_rep, bp, cert = _verify_and_issue_occupancy(resolved_root, units, permit, gate_runner)
     dossier = EngineeringDossier(
         mandate=_build_consolidated_mandate(units),
         permit=permit,

@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode"
 )
 
 var (
@@ -182,24 +181,32 @@ func FoldLexicalToken(raw string) string {
 }
 
 func IsQaSentinelToken(raw string, sentinels []string) bool {
-	if len(raw) == 0 || len(raw) > 65536 || len(sentinels) > 64 {
+	if len(raw) == 0 || len(raw) > 65536 || len(sentinels) == 0 || len(sentinels) > 64 {
 		return false
 	}
 	trimmed := strings.ToLower(strings.TrimSpace(NormalizeNFCText(raw)))
-	if trimmed == "" {
+	folded := FoldLexicalToken(trimmed)
+	if trimmed == "" || folded == "" {
 		return false
 	}
-	if strings.HasPrefix(trimmed, "test_") || strings.HasPrefix(trimmed, "test-") ||
-		strings.HasPrefix(trimmed, "qa_") || strings.HasPrefix(trimmed, "qa-") {
-		return true
-	}
-	folded := FoldLexicalToken(trimmed)
+	sentinelSet := make(map[string]bool, len(sentinels))
+	hasQaPrefix := false
 	for _, tok := range sentinels {
-		if FoldLexicalToken(tok) == folded {
-			return true
+		if tf := FoldLexicalToken(tok); tf != "" {
+			sentinelSet[tf] = true
+			if strings.HasPrefix(tf, "qa") {
+				hasQaPrefix = true
+			}
 		}
 	}
-	return false
+	if len(sentinelSet) == 0 {
+		return false
+	}
+	if sentinelSet[folded] {
+		return true
+	}
+	segs := splitFoldSegments(trimmed)
+	return len(segs) >= 2 && (sentinelSet[segs[0]] || (segs[0] == "qa" && hasQaPrefix))
 }
 
 func ComputeErrorFingerprint(
@@ -273,8 +280,11 @@ func parseTimestampString(trimmed string) (string, error) {
 	layouts := []string{
 		time.RFC3339Nano,
 		time.RFC3339,
+		"2006-01-02T15:04:05.999999999",
 		"2006-01-02T15:04:05",
-		"2006-01-02 15:04:05-07:00",
+		"2006-01-02 15:04:05.999999999Z07:00",
+		"2006-01-02 15:04:05Z07:00",
+		"2006-01-02 15:04:05.999999999",
 		"2006-01-02 15:04:05",
 		"2006-01-02",
 		"01/02/2006 15:04:05",
@@ -460,7 +470,7 @@ func coerceIntegerToken(tok rawTokenInfo, spec FieldCoercionSpec) (string, strin
 		return strconv.FormatInt(v, 10), "", err
 	}
 	if tok.kind == "string" {
-		iv, err := strconv.ParseInt(strings.TrimSpace(tok.strVal), 10, 64)
+		iv, err := strconv.ParseInt(strings.TrimSpace(NormalizeNFCText(tok.strVal)), 10, 64)
 		if err != nil {
 			return "", "", fmt.Errorf("int string: %w", ErrFieldCoercion)
 		}
@@ -502,7 +512,7 @@ func coerceCurrencyCodeToken(tok rawTokenInfo) (string, string, error) {
 		return "", "", ErrFieldCoercion
 	}
 	up := strings.ToUpper(strings.TrimSpace(NormalizeNFCText(tok.strVal)))
-	if len(up) != 3 || !unicode.IsLetter(rune(up[0])) || !unicode.IsLetter(rune(up[1])) || !unicode.IsLetter(rune(up[2])) {
+	if !isUpperASCII3(up) {
 		return "", "", ErrFieldCoercion
 	}
 	cKind := ""
@@ -524,7 +534,7 @@ func coerceEnumToken(tok rawTokenInfo, spec FieldCoercionSpec) (string, string, 
 	}
 	folded := FoldLexicalToken(nfc)
 	for _, a := range spec.EnumAliases {
-		if a.AliasFolded == folded {
+		if FoldLexicalToken(a.AliasFolded) == folded {
 			return encodeRawJSONString(a.CanonicalValue), "lexical_enum_folded", nil
 		}
 	}
@@ -583,7 +593,7 @@ func resolveWireFieldValue(obj map[string]json.RawMessage, spec FieldCoercionSpe
 	return nil, false, false, consumed
 }
 
-func archiveExtraWireKeys(obj map[string]json.RawMessage, declared map[string]bool) []ArchivedExtraField {
+func archiveExtraWireKeys(obj map[string]json.RawMessage, declared map[string]bool) ([]ArchivedExtraField, *FieldDiagnostic) {
 	keys := make([]string, 0)
 	for k := range obj {
 		if !declared[k] {
@@ -591,21 +601,22 @@ func archiveExtraWireKeys(obj map[string]json.RawMessage, declared map[string]bo
 		}
 	}
 	sort.Strings(keys)
+	if len(keys) > 256 {
+		keys = keys[:256]
+	}
 	extras := make([]ArchivedExtraField, 0, len(keys))
 	for _, k := range keys {
+		normKey := normalizeExtraWireKey(k)
 		raw := obj[k]
 		info := decodeRawTokenInfo(raw)
 		jcsVal, err := CanonicalizeJCS(string(raw))
 		if err != nil {
-			jcsVal = strings.TrimSpace(string(raw))
+			diag := newDiag("__extra__", "malformed_json_frame", truncateRunes(normKey, 80), err.Error())
+			return extras, &diag
 		}
-		extras = append(extras, ArchivedExtraField{
-			WireKey:      NormalizeNFCText(k),
-			JCSValue:     jcsVal,
-			InferredKind: info.kind,
-		})
+		extras = append(extras, ArchivedExtraField{WireKey: normKey, JCSValue: jcsVal, InferredKind: info.kind})
 	}
-	return extras
+	return extras, nil
 }
 
 func checkConservationInMap(rule ConservationRuleSpec, intFields map[string]int64) *FieldDiagnostic {
@@ -624,12 +635,13 @@ func checkConservationInMap(rule ConservationRuleSpec, intFields map[string]int6
 	if sum == totalVal {
 		return nil
 	}
-	return &FieldDiagnostic{
-		FieldName:   rule.TotalField,
-		FailureCode: "conservation_rule_breach",
-		RawPreview:  strconv.FormatInt(totalVal, 10),
-		Detail:      fmt.Sprintf("Expected component sum %d == %s (%d).", sum, rule.TotalField, totalVal),
-	}
+	diag := newDiag(
+		rule.TotalField,
+		"conservation_rule_breach",
+		strconv.FormatInt(totalVal, 10),
+		fmt.Sprintf("Expected component sum %d == %s (%d).", sum, rule.TotalField, totalVal),
+	)
+	return &diag
 }
 
 func selectPrimaryFailureCode(diags []FieldDiagnostic, hasQa bool) string {
@@ -638,13 +650,20 @@ func selectPrimaryFailureCode(diags []FieldDiagnostic, hasQa bool) string {
 	}
 	allEnum := true
 	hasMissing := false
+	hasMalformed := false
 	for _, d := range diags {
+		if d.FailureCode == "malformed_json_frame" {
+			hasMalformed = true
+		}
 		if d.FailureCode != "unmodeled_enum_token" {
 			allEnum = false
 		}
 		if d.FailureCode == "missing_required_field" {
 			hasMissing = true
 		}
+	}
+	if hasMalformed {
+		return "malformed_json_frame"
 	}
 	if allEnum {
 		return "unmodeled_enum_token"
@@ -667,23 +686,30 @@ type fieldStepState struct {
 	hasQa       bool
 }
 
+func extractCorrelationString(jcsTok string) (string, bool) {
+	trimmed := strings.TrimSpace(jcsTok)
+	if trimmed == "" || trimmed == "null" {
+		return "", false
+	}
+	if unquoted, ok := decodeJSONStringToken(trimmed); ok {
+		return unquoted, strings.TrimSpace(unquoted) != ""
+	}
+	return trimmed, true
+}
+
 func recordValidatedSpecValue(spec FieldCoercionSpec, jcsTok string, cKind string, state *fieldStepState) {
 	if cKind != "" {
-		state.coercions = append(state.coercions, AppliedCoercion{
-			FieldName:    spec.FieldName,
-			CoercionKind: cKind,
-		})
+		state.coercions = append(state.coercions, AppliedCoercion{FieldName: spec.FieldName, CoercionKind: cKind})
 	}
 	state.normPairs[spec.FieldName] = jcsTok
 	if iv, iErr := strconv.ParseInt(jcsTok, 10, 64); iErr == nil {
 		state.intValues[spec.FieldName] = iv
 	}
 	if spec.CorrelationNamespace != nil {
-		unquoted := strings.Trim(jcsTok, `"`)
-		if strings.TrimSpace(unquoted) != "" {
+		if corrVal, ok := extractCorrelationString(jcsTok); ok {
 			state.corrKeys = append(state.corrKeys, CorrelationKey{
 				Namespace: *spec.CorrelationNamespace,
-				Value:     unquoted,
+				Value:     corrVal,
 			})
 		}
 	}
@@ -698,22 +724,15 @@ func buildCoercionFailureDiag(spec FieldCoercionSpec, rawMsg json.RawMessage, to
 	if errors.Is(err, ErrUnmodeledEnum) {
 		fCode = "unmodeled_enum_token"
 	}
-	return FieldDiagnostic{
-		FieldName:   spec.FieldName,
-		FailureCode: fCode,
-		RawPreview:  preview,
-		Detail:      err.Error(),
-	}
+	return newDiag(spec.FieldName, fCode, truncateRunes(preview, 80), err.Error())
 }
 
 func handleMissingOrNullSpec(spec FieldCoercionSpec, state *fieldStepState) {
 	if spec.Required {
-		state.diagnostics = append(state.diagnostics, FieldDiagnostic{
-			FieldName:   spec.FieldName,
-			FailureCode: "missing_required_field",
-			RawPreview:  "<missing>",
-			Detail:      "Required field is missing or null.",
-		})
+		state.diagnostics = append(
+			state.diagnostics,
+			newDiag(spec.FieldName, "missing_required_field", "<missing>", "Required field is missing or null."),
+		)
 		return
 	}
 	if spec.DefaultJCS != nil {
@@ -740,22 +759,18 @@ func evaluateSingleSpec(
 	}
 	tok := decodeRawTokenInfo(rawMsg)
 	if !tok.valid {
-		state.diagnostics = append(state.diagnostics, FieldDiagnostic{
-			FieldName:   spec.FieldName,
-			FailureCode: "uncoercible_field_value",
-			RawPreview:  "<invalid>",
-			Detail:      "Invalid wire token.",
-		})
+		state.diagnostics = append(
+			state.diagnostics,
+			newDiag(spec.FieldName, "uncoercible_field_value", "<invalid>", "Invalid wire token."),
+		)
 		return consumed
 	}
 	if spec.CheckQaSentinel && tok.kind == "string" && IsQaSentinelToken(tok.strVal, sentinels) {
 		state.hasQa = true
-		state.diagnostics = append(state.diagnostics, FieldDiagnostic{
-			FieldName:   spec.FieldName,
-			FailureCode: "qa_sentinel_detected",
-			RawPreview:  strings.TrimSpace(tok.strVal),
-			Detail:      "QA sentinel literal isolated.",
-		})
+		state.diagnostics = append(
+			state.diagnostics,
+			newDiag(spec.FieldName, "qa_sentinel_detected", truncateRunes(strings.TrimSpace(tok.strVal), 80), "QA sentinel literal isolated."),
+		)
 		return consumed
 	}
 	jcsTok, cKind, err := dispatchFieldCoercer(tok, spec)
@@ -816,44 +831,29 @@ func buildQuarantineDisposition(
 
 func decodeWireObject(frame RawWireFrame) (map[string]json.RawMessage, *FieldDiagnostic) {
 	trimmed := strings.TrimSpace(frame.RawPayload)
+	preview := truncateRunes(trimmed, 80)
 	if !strings.HasPrefix(trimmed, "{") {
 		decCheck := json.NewDecoder(strings.NewReader(trimmed))
 		decCheck.DisallowUnknownFields()
 		var dummy json.RawMessage
 		if err := decCheck.Decode(&dummy); err != nil {
-			return nil, &FieldDiagnostic{
-				FieldName:   "__wire__",
-				FailureCode: "malformed_json_frame",
-				RawPreview:  trimmed,
-				Detail:      err.Error(),
-			}
+			d := newDiag("__wire__", "malformed_json_frame", preview, err.Error())
+			return nil, &d
 		}
-		return nil, &FieldDiagnostic{
-			FieldName:   "__root__",
-			FailureCode: "non_object_json_root",
-			RawPreview:  trimmed,
-			Detail:      "Wire JSON root must be an object.",
-		}
+		d := newDiag("__root__", "non_object_json_root", preview, "Wire JSON root must be an object.")
+		return nil, &d
 	}
 	dec := json.NewDecoder(strings.NewReader(trimmed))
 	dec.DisallowUnknownFields()
 	obj := make(map[string]json.RawMessage)
 	if err := dec.Decode(&obj); err != nil {
-		return nil, &FieldDiagnostic{
-			FieldName:   "__wire__",
-			FailureCode: "malformed_json_frame",
-			RawPreview:  trimmed,
-			Detail:      err.Error(),
-		}
+		d := newDiag("__wire__", "malformed_json_frame", preview, err.Error())
+		return nil, &d
 	}
 	var trailing struct{}
 	if err := dec.Decode(&trailing); !errors.Is(err, io.EOF) {
-		return nil, &FieldDiagnostic{
-			FieldName:   "__wire__",
-			FailureCode: "malformed_json_frame",
-			RawPreview:  trimmed,
-			Detail:      "Trailing JSON token.",
-		}
+		d := newDiag("__wire__", "malformed_json_frame", preview, "Trailing JSON token.")
+		return nil, &d
 	}
 	return obj, nil
 }
@@ -894,8 +894,8 @@ func sealValidatedDisposition(
 	if err != nil {
 		return StreamDisposition{}, fmt.Errorf("core uuid: %w", err)
 	}
-	srcTs := strings.Trim(state.normPairs[contract.SourceTimestampField], `"`)
-	if srcTs == "" {
+	srcTs, ok := decodeJSONStringToken(state.normPairs[contract.SourceTimestampField])
+	if !ok || srcTs == "" {
 		srcTs = validatedAt
 	}
 	coreEv := CoreEvent{
@@ -969,7 +969,13 @@ func IngestWireFrame(frame RawWireFrame, contract DatasetContract, validatedAt s
 	}
 
 	state, declared := runAllContractSpecs(obj, contract)
-	extras := archiveExtraWireKeys(obj, declared)
+	extras, extraDiag := archiveExtraWireKeys(obj, declared)
+	if extraDiag != nil {
+		state.diagnostics = append(state.diagnostics, *extraDiag)
+	}
+	if len(state.diagnostics) == 0 {
+		state.diagnostics = append(state.diagnostics, checkTier2StringSpecs(contract.Fields, state.normPairs)...)
+	}
 	trace := NormalizationTrace{
 		CoercionsApplied:    state.coercions,
 		ArchivedExtraFields: extras,

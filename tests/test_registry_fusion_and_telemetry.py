@@ -2,6 +2,8 @@
 
 import importlib.metadata
 import json
+import sys
+import types
 from dataclasses import dataclass
 from typing import ClassVar
 
@@ -11,10 +13,13 @@ from pydantic import BaseModel
 
 from alloy.domain import (
     CoreRecord,
+    FailureCode,
     FusionVerdict,
+    MalformedQuarantine,
     ProposalKind,
     SchemaCatalog,
     StreamDriftProfiler,
+    UtcIsoTimestampStr,
     ValidatedCoreEnvelope,
     compile_contract_bundle,
     frame_raw_wire,
@@ -227,3 +232,77 @@ def test_drift_profiler_proposals_and_reservoir_bounds() -> None:
     ]
     sat_snap = saturated.evaluate_batch(noisy)
     assert len(sat_snap.proposals) == 0
+
+
+def test_airlock_extra_bounds_depth_quarantine_and_scoped_discovery() -> None:
+    """INV-301: Cap archived extras at 256, quarantine >64 depth, and scope discovery."""
+    catalog = SchemaCatalog.from_models((ScheduledPaymentEvent,))
+    nested_65 = "1"
+    for _ in range(65):
+        nested_65 = f"[{nested_65}]"
+
+    deep_extra = frame_raw_wire(
+        "loan_servicer",
+        "payment.scheduled",
+        f'{{"deep_extra": {nested_65}}}',
+        _VALIDATED_AT,
+    )
+    deep_disp = catalog.ingest_frame(deep_extra, _VALIDATED_AT)
+    assert isinstance(deep_disp, MalformedQuarantine)
+    assert deep_disp.failure_code == FailureCode.MALFORMED_JSON_FRAME
+
+    deep_decl = frame_raw_wire(
+        "loan_servicer",
+        "payment.scheduled",
+        f'{{"payer_display_name": {nested_65}}}',
+        _VALIDATED_AT,
+    )
+    assert isinstance(catalog.ingest_frame(deep_decl, _VALIDATED_AT), MalformedQuarantine)
+
+    many_extras: dict[str, object] = {
+        "loan_account_id": "LN-260",
+        "schedule_ref_id": "SCH-260",
+        "payment_direction": "DEBIT",
+        "scheduled_minor": 500,
+        "currency_code": "USD",
+        "autopay_enabled": True,
+        "payer_display_name": "Acme",
+        "source_event_at": "2026-04-15T12:00:00.000Z",
+        "": "blank_key_val",
+    }
+    for idx in range(260):
+        many_extras[f"extra_{idx:03d}"] = idx
+    many_frame = frame_raw_wire(
+        "loan_servicer",
+        "payment.scheduled",
+        json.dumps(many_extras),
+        _VALIDATED_AT,
+    )
+    capped_disp = catalog.ingest_frame(many_frame, _VALIDATED_AT)
+    assert isinstance(capped_disp, ValidatedCoreEnvelope)
+    assert len(capped_disp.trace.archived_extra_fields) == 256
+    assert capped_disp.trace.archived_extra_fields[0].wire_key == "_"
+
+    temp_mod = types.ModuleType("_transient_evolved_pkg")
+    cls_body = {
+        "__module__": "_transient_evolved_pkg",
+        "__annotations__": {
+            "__event_source__": ClassVar[str],
+            "__event_discriminator__": ClassVar[str],
+            "loan_account_id": IdentifierStr,
+            "source_event_at": UtcIsoTimestampStr,
+        },
+        "model_config": STRICT_FROZEN_CONFIG,
+        "__event_source__": "loan_servicer",
+        "__event_discriminator__": "payment.scheduled",
+    }
+    evolved_cls = type("TransientScheduledV2", (CoreRecord, BaseModel), cls_body)
+    temp_mod.__dict__["TransientScheduledV2"] = evolved_cls
+    sys.modules["_transient_evolved_pkg"] = temp_mod
+    try:
+        empty_cat = SchemaCatalog.discover(package_names=(), entry_point_group=None)
+        assert empty_cat.routes() == ()
+    finally:
+        sys.modules.pop("_transient_evolved_pkg", None)
+    clean_cat = SchemaCatalog.discover(package_names=("tests.schemas",), entry_point_group=None)
+    assert len(clean_cat.routes()) == 5

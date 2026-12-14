@@ -5,7 +5,7 @@ import time
 import types
 from dataclasses import dataclass
 from enum import Enum, StrEnum
-from typing import Annotated, ClassVar, Final, Literal, Self, get_args, get_origin
+from typing import Annotated, ClassVar, Final, Literal, Self, TypeAliasType, get_args, get_origin
 
 from jezz.guards import (
     STRICT_FROZEN_CONFIG,
@@ -143,6 +143,8 @@ def _extract_alloy_meta(field_info: FieldInfo) -> AlloyFieldMeta:
 def _unwrap_non_none_type(annotation: object, *, remaining_depth: int = 16) -> object:
     if remaining_depth <= 0:
         return annotation
+    if isinstance(annotation, TypeAliasType):
+        return _unwrap_non_none_type(annotation.__value__, remaining_depth=remaining_depth - 1)
     origin = get_origin(annotation)
     if origin is Annotated:
         args = get_args(annotation)
@@ -154,6 +156,69 @@ def _unwrap_non_none_type(annotation: object, *, remaining_depth: int = 16) -> o
         if len(non_none) == 1:
             return _unwrap_non_none_type(non_none[0], remaining_depth=remaining_depth - 1)
     return annotation
+
+
+def _expand_meta_items(raw_items: tuple[object, ...] | list[object]) -> list[object]:
+    expanded: list[object] = []
+    for item in raw_items:
+        expanded.append(item)
+        if isinstance(item, FieldInfo):
+            expanded.extend(item.metadata)
+    return expanded
+
+
+def _collect_annotation_metadata(
+    annotation: object,
+    *,
+    remaining_depth: int = 16,
+) -> list[object]:
+    if remaining_depth <= 0 or annotation is None:
+        return []
+    if isinstance(annotation, TypeAliasType):
+        return _collect_annotation_metadata(
+            annotation.__value__,
+            remaining_depth=remaining_depth - 1,
+        )
+    origin = get_origin(annotation)
+    if origin is Annotated:
+        args = get_args(annotation)
+        base_meta = _collect_annotation_metadata(args[0], remaining_depth=remaining_depth - 1)
+        return [*base_meta, *_expand_meta_items(args[1:])]
+    if origin is types.UnionType:
+        non_none = [a for a in get_args(annotation) if a is not type(None)]
+        if len(non_none) == 1:
+            return _collect_annotation_metadata(non_none[0], remaining_depth=remaining_depth - 1)
+    return []
+
+
+def _merge_int_bound(current: int | None, cand: object, *, pick_max: bool) -> int | None:
+    if not isinstance(cand, int) or isinstance(cand, bool) or cand < 0:
+        return current
+    if current is None:
+        return cand
+    return max(current, cand) if pick_max else min(current, cand)
+
+
+def _extract_string_constraints(
+    kind: FieldKind,
+    field_info: FieldInfo,
+) -> tuple[int | None, int | None, str | None]:
+    if kind != FieldKind.STRING:
+        return None, None, None
+    items = [
+        *_collect_annotation_metadata(field_info.annotation),
+        *_expand_meta_items(field_info.metadata),
+    ]
+    min_len: int | None = None
+    max_len: int | None = None
+    pattern: str | None = None
+    for item in items:
+        min_len = _merge_int_bound(min_len, getattr(item, "min_length", None), pick_max=True)
+        max_len = _merge_int_bound(max_len, getattr(item, "max_length", None), pick_max=False)
+        cand_pat = getattr(item, "pattern", None)
+        if isinstance(cand_pat, str) and cand_pat:
+            pattern = cand_pat
+    return min_len, max_len, pattern
 
 
 def _infer_field_kind_and_enums(
@@ -377,6 +442,7 @@ def compile_dataset_contract(model_cls: CoreRecordType) -> DatasetContract:
             continue
         meta = _extract_alloy_meta(field_info)
         kind, enum_members = _infer_field_kind_and_enums(fname, field_info, meta)
+        min_len, max_len, pattern = _extract_string_constraints(kind, field_info)
         specs.append(
             FieldCoercionSpec(
                 field_name=fname,
@@ -391,6 +457,9 @@ def compile_dataset_contract(model_cls: CoreRecordType) -> DatasetContract:
                 check_qa_sentinel=meta.check_qa_sentinel,
                 min_int=meta.min_int,
                 max_int=meta.max_int,
+                min_length=min_len,
+                max_length=max_len,
+                pattern=pattern,
             )
         )
     return DatasetContract(

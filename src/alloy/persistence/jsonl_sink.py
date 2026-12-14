@@ -25,17 +25,15 @@ def append_jsonl_dispositions(
     rel_path: IdentifierStr,
     dispositions: Annotated[Sequence[StreamDisposition], Field(max_length=10_000)],
 ) -> NonNegativeInt:
-    """Append serialized 3-lane StreamDispositions to a ContainedPath JSONL file."""
+    """Append serialized 3-lane StreamDispositions to a ContainedPath JSONL file in O(1) mode."""
     target = ContainedPath.from_parts(workspace_root.resolve(), rel_path)
-    target.resolved_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [item.model_dump_json() for item in dispositions]
-    payload = ("\n".join(lines) + "\n") if lines else ""
-    if not payload:
+    if not lines:
         return 0
-    existing = ""
-    if target.resolved_path.is_file():
-        existing = read_bounded_text(target, max_bytes=8_388_608)
-    target.resolved_path.write_text(existing + payload, encoding="utf-8")
+    target.resolved_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = "\n".join(lines) + "\n"
+    with target.resolved_path.open("a", encoding="utf-8") as handle:
+        handle.write(payload)
     return len(lines)
 
 

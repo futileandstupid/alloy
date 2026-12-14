@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field, ValidationError
 from alloy.domain import (
     GuardedSchemaCatalog,
     LifecycleFusionSpec,
+    QaSentinelQuarantine,
     SchemaCatalog,
     StreamDisposition,
     StreamDriftProfiler,
@@ -115,6 +116,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_mcp = sub.add_parser("mcp", help="Run the Alloy stdio MCP server.")
     p_mcp.add_argument("--root", dest="mcp_root", type=Path, default=None)
+    p_mcp.add_argument(
+        "--allow-discover",
+        dest="allow_discover_pkgs",
+        action="append",
+        default=None,
+    )
     return parser
 
 
@@ -211,19 +218,16 @@ def _handle_replay(
         return 0
 
     pending = query_pending_malformed(root, db_rel, error_fingerprint=fp)
+    outcomes = [catalog.ingest_frame(held.frame, validated_at=rep_ts) for held in pending]
     healed = [
-        res.core_event.core_uuid
-        for held in pending
-        if isinstance(
-            res := catalog.ingest_frame(held.frame, validated_at=rep_ts),
-            ValidatedCoreEnvelope,
-        )
+        res.core_event.core_uuid for res in outcomes if isinstance(res, ValidatedCoreEnvelope)
     ]
+    promoted_qa = sum(1 for res in outcomes if isinstance(res, QaSentinelQuarantine))
     preview = QuarantineReplaySummary(
         attempted_count=len(pending),
         healed_count=len(healed),
-        promoted_qa_count=0,
-        remaining_malformed_count=len(pending) - len(healed),
+        promoted_qa_count=promoted_qa,
+        remaining_malformed_count=len(pending) - len(healed) - promoted_qa,
         healed_core_uuids=tuple(healed),
     )
     _emit(stdout, preview.model_dump_json(indent=2))
@@ -259,7 +263,16 @@ def _dispatch_cli(
 ) -> int:
     if args.command == "mcp":
         mcp_root = args.mcp_root if args.mcp_root is not None else root
-        run_alloy_mcp_stdio(workspace_root=mcp_root, catalog=injected_catalog)
+        allow_pkgs = (
+            tuple(str(p) for p in args.allow_discover_pkgs)
+            if args.allow_discover_pkgs is not None
+            else None
+        )
+        run_alloy_mcp_stdio(
+            workspace_root=mcp_root,
+            catalog=injected_catalog,
+            allowed_discover_packages=allow_pkgs,
+        )
         return 0
     if args.command == "seal":
         audit = seal_alloy_workspace(
@@ -301,7 +314,14 @@ def run_alloy_cli(
 
     try:
         rc = _dispatch_cli(args, root, catalog, stdout)
-    except (FileNotFoundError, ValidationError, ValueError, TypeError, OSError) as exc:
+    except (
+        FileNotFoundError,
+        ImportError,
+        ValidationError,
+        ValueError,
+        TypeError,
+        OSError,
+    ) as exc:
         _emit(stderr, f"alloy error: {exc}")
         return 1
     return 0 if rc == 0 else 1

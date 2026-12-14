@@ -200,15 +200,45 @@ def _encode_jcs_string(raw: str) -> str:
     return "".join(chunks)
 
 
+def _extract_es6_float_digits(abs_value: float) -> tuple[str, int]:
+    raw = repr(abs_value).lower()
+    if "e" in raw:
+        mant_str, exp_str = raw.split("e", maxsplit=1)
+        int_part, _, frac_part = mant_str.partition(".")
+        digits = (int_part + frac_part).rstrip("0") or "0"
+        return digits, int(exp_str) + len(int_part)
+    int_part, _, frac_part = raw.partition(".")
+    if int_part != "0":
+        digits = (int_part + frac_part).rstrip("0") or "0"
+        return digits, len(int_part)
+    stripped_frac = frac_part.lstrip("0")
+    leading_zeros = len(frac_part) - len(stripped_frac)
+    return stripped_frac.rstrip("0") or "0", -leading_zeros
+
+
+def _format_es6_unsigned_body(digits: str, n: int) -> str:
+    k = len(digits)
+    if k <= n <= 21:
+        return digits + ("0" * (n - k))
+    if 0 < n <= 21:
+        return f"{digits[:n]}.{digits[n:]}"
+    if -5 <= n <= 0:
+        return f"0.{'0' * (-n)}{digits}"
+    mant = digits if k == 1 else f"{digits[0]}.{digits[1:]}"
+    exp = n - 1
+    exp_sign = "+" if exp > 0 else "-"
+    return f"{mant}e{exp_sign}{abs(exp)}"
+
+
 def _format_jcs_float(value: float) -> str:
     if math.isnan(value) or math.isinf(value):
         msg = "RFC 8785 JCS forbids NaN and Infinity float values."
         raise ValueError(msg)
     if value == 0.0:
         return "0"
-    if value.is_integer() and abs(value) < 1e21:
-        return str(int(value))
-    return repr(value)
+    sign_prefix = "-" if value < 0.0 else ""
+    digits, n = _extract_es6_float_digits(abs(value))
+    return f"{sign_prefix}{_format_es6_unsigned_body(digits, n)}"
 
 
 def _encode_jcs_scalar(value: object) -> str | None:
@@ -234,15 +264,16 @@ def _encode_jcs_node(value: object, budget: RecursionBudget) -> str:
             inner = ",".join(_encode_jcs_node(item, budget) for item in value)
             return f"[{inner}]"
         if isinstance(value, Mapping):
-            norm_items: list[tuple[str, object]] = []
+            deduped: dict[str, object] = {}
             for raw_k, raw_v in value.items():
                 if not isinstance(raw_k, str):
                     msg = f"RFC 8785 JCS object keys must be strings, got {type(raw_k).__name__}."
                     raise TypeError(msg)
-                norm_items.append((unicodedata.normalize("NFC", raw_k), raw_v))
-            norm_items.sort(key=lambda kv: kv[0].encode("utf-16-be"))
+                deduped[unicodedata.normalize("NFC", raw_k)] = raw_v
+            ordered_keys = sorted(deduped, key=lambda k: k.encode("utf-16-be"))
             members = [
-                f"{_encode_jcs_string(k)}:{_encode_jcs_node(v, budget)}" for k, v in norm_items
+                f"{_encode_jcs_string(k)}:{_encode_jcs_node(deduped[k], budget)}"
+                for k in ordered_keys
             ]
             return "{" + ",".join(members) + "}"
         msg = f"Unsupported value type '{type(value).__name__}' for RFC 8785 JCS serialization."

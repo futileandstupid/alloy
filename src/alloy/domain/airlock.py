@@ -4,18 +4,19 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Annotated, Final
+from typing import Annotated, Final, Self
 
 from jezz.guards import (
     STRICT_FROZEN_CONFIG,
     WIRE_TUPLE_VALIDATOR,
     BoundedText,
+    BudgetExceededError,
     IdentifierStr,
     NonNegativeInt,
     ShortText,
     jezz_callable,
 )
-from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError, model_validator
 
 from alloy.domain.primitives import (
     BoundedWireStr,
@@ -116,6 +117,16 @@ class EnumAliasEntry(BaseModel):
     alias_folded: ShortText
     canonical_value: IdentifierStr
 
+    @model_validator(mode="after")
+    def _normalize_folded_alias(self) -> Self:
+        folded = fold_lexical_token(self.alias_folded)
+        if not folded:
+            msg = "EnumAliasEntry.alias_folded must contain at least one alphanumeric character."
+            raise ValueError(msg)
+        if folded != self.alias_folded:
+            object.__setattr__(self, "alias_folded", folded)
+        return self
+
 
 class FieldCoercionSpec(BaseModel):
     """Declarative Tier 1 normalization, sentinel, and join-key spec for one field."""
@@ -146,6 +157,9 @@ class FieldCoercionSpec(BaseModel):
     check_qa_sentinel: bool = True
     min_int: MinorUnitsInt | None = None
     max_int: MinorUnitsInt | None = None
+    min_length: NonNegativeInt | None = None
+    max_length: NonNegativeInt | None = None
+    pattern: ShortText | None = None
 
 
 class ConservationRuleSpec(BaseModel):
@@ -280,20 +294,36 @@ def fold_lexical_token(raw: BoundedText) -> BoundedText:
     return "".join(ch for ch in nfc if ch not in _FOLD_STRIP_CHARS)
 
 
+def _split_fold_segments(trimmed: str) -> list[str]:
+    normalized_seps = "".join(" " if ch in _FOLD_STRIP_CHARS else ch for ch in trimmed)
+    return [seg for seg in normalized_seps.split(" ") if seg]
+
+
 @jezz_callable
 def is_qa_sentinel_token(
     raw: BoundedText,
     sentinel_tokens: Annotated[Sequence[ShortText], Field(max_length=64)] = DEFAULT_QA_SENTINELS,
 ) -> bool:
     """Return True iff raw matches a configured QA/test environment sentinel literal."""
+    if not sentinel_tokens:
+        return False
     trimmed = normalize_nfc_text(raw).strip().lower()
     if not trimmed:
         return False
-    if trimmed.startswith(("test_", "test-", "qa_", "qa-")):
-        return True
     folded = fold_lexical_token(trimmed)
-    sentinel_set = {fold_lexical_token(tok) for tok in sentinel_tokens}
-    return folded in sentinel_set
+    sentinel_set = {tok_f for tok in sentinel_tokens if (tok_f := fold_lexical_token(tok))}
+    if not folded or not sentinel_set:
+        return False
+    if folded in sentinel_set:
+        return True
+    segments = _split_fold_segments(trimmed)
+    if len(segments) >= 2:
+        head = segments[0]
+        if head in sentinel_set:
+            return True
+        if head == "qa" and any(s.startswith("qa") for s in sentinel_set):
+            return True
+    return False
 
 
 @jezz_callable
@@ -507,7 +537,9 @@ def _coerce_enum(
     if nfc in spec.enum_members:
         return nfc, None
     folded = fold_lexical_token(nfc)
-    alias_map = {entry.alias_folded: entry.canonical_value for entry in spec.enum_aliases}
+    alias_map = {
+        fold_lexical_token(entry.alias_folded): entry.canonical_value for entry in spec.enum_aliases
+    }
     for member in spec.enum_members:
         alias_map.setdefault(fold_lexical_token(member), member)
     matched = alias_map.get(folded)
@@ -553,7 +585,13 @@ class Tier1Outcome(BaseModel):
 
 
 def _preview_raw(val: WireJsonValue) -> str:
-    rendered = val if isinstance(val, str) else encode_jcs_arbitrary(val)
+    if isinstance(val, str):
+        rendered = val
+    else:
+        try:
+            rendered = encode_jcs_arbitrary(val)
+        except BudgetExceededError, RecursionError, ValidationError, ValueError, TypeError:
+            rendered = f"<{type(val).__name__}>"
     trimmed = rendered.strip()
     return (trimmed[:80] if trimmed else "<empty>")[:128]
 
@@ -576,23 +614,38 @@ def _resolve_wire_field(
     return False, None, False, consumed
 
 
+def _normalize_extra_wire_key(raw_key: str) -> str:
+    trimmed = normalize_nfc_text(raw_key[:512]).strip()
+    return trimmed[:128] or "_"
+
+
 def _archive_undeclared_keys(
     obj: Mapping[str, WireJsonValue],
     declared_keys: set[str],
-) -> list[ArchivedExtraField]:
+) -> tuple[list[ArchivedExtraField], FieldDiagnostic | None]:
     extras: list[ArchivedExtraField] = []
-    for key in sorted(obj):
-        if key in declared_keys:
-            continue
+    undeclared = [k for k in sorted(obj) if k not in declared_keys][:256]
+    for key in undeclared:
+        norm_key = _normalize_extra_wire_key(key)
         val = obj[key]
-        extras.append(
-            ArchivedExtraField(
-                wire_key=normalize_nfc_text(key)[:128] or "_",
-                jcs_value=encode_jcs_arbitrary(val),
-                inferred_kind=_infer_value_kind(val),
+        try:
+            jcs_val = encode_jcs_arbitrary(val)
+            extras.append(
+                ArchivedExtraField(
+                    wire_key=norm_key,
+                    jcs_value=jcs_val,
+                    inferred_kind=_infer_value_kind(val),
+                )
             )
-        )
-    return extras
+        except (BudgetExceededError, RecursionError, ValidationError, ValueError, TypeError) as exc:
+            diag = FieldDiagnostic(
+                field_name="__extra__",
+                failure_code=FailureCode.MALFORMED_JSON_FRAME,
+                raw_preview=norm_key[:80],
+                detail=(str(exc)[:240] or "Extra wire field exceeded JCS depth or size budget."),
+            )
+            return extras, diag
+    return extras, None
 
 
 def _check_conservation_spec(
@@ -689,6 +742,8 @@ def _select_primary_failure(
     if has_qa:
         return FailureCode.QA_SENTINEL_DETECTED
     codes = {d.failure_code for d in diagnostics}
+    if FailureCode.MALFORMED_JSON_FRAME in codes:
+        return FailureCode.MALFORMED_JSON_FRAME
     if codes == {FailureCode.UNMODELED_ENUM_TOKEN}:
         return FailureCode.UNMODELED_ENUM_TOKEN
     if FailureCode.CONSERVATION_RULE_BREACH in codes and len(codes) == 1:
@@ -698,9 +753,9 @@ def _select_primary_failure(
     return diagnostics[0].failure_code
 
 
-@jezz_callable
-def run_tier1_airlock(frame: RawWireFrame, contract: DatasetContract) -> Tier1Outcome:
-    """Execute Tier 1 hostile wire parsing, coercion, QA sentinel check, and extra-key rescue."""
+def _parse_tier1_object(
+    frame: RawWireFrame,
+) -> tuple[dict[str, WireJsonValue] | None, Tier1Outcome | None]:
     try:
         parsed = _WIRE_JSON_ADAPTER.validate_json(frame.raw_payload)
     except ValidationError as exc:
@@ -711,12 +766,11 @@ def run_tier1_airlock(frame: RawWireFrame, contract: DatasetContract) -> Tier1Ou
             raw_preview=frame.raw_payload[:80].strip() or "<empty>",
             detail=first_msg[:240],
         )
-        return Tier1Outcome(
+        return None, Tier1Outcome(
             passed=False,
             failure_code=FailureCode.MALFORMED_JSON_FRAME,
             diagnostics=(diag,),
         )
-
     if not isinstance(parsed, dict):
         diag = FieldDiagnostic(
             field_name="__root__",
@@ -724,11 +778,54 @@ def run_tier1_airlock(frame: RawWireFrame, contract: DatasetContract) -> Tier1Ou
             raw_preview=_preview_raw(parsed),
             detail="Wire JSON root must be an object.",
         )
-        return Tier1Outcome(
+        return None, Tier1Outcome(
             passed=False,
             failure_code=FailureCode.NON_OBJECT_JSON_ROOT,
             diagnostics=(diag,),
         )
+    return parsed, None
+
+
+def _finalize_tier1_outcome(
+    normalized: Mapping[str, object],
+    trace: NormalizationTrace,
+    diagnostics: Sequence[FieldDiagnostic],
+    *,
+    has_qa: bool,
+) -> Tier1Outcome:
+    if diagnostics:
+        primary = _select_primary_failure(diagnostics, has_qa)
+        return Tier1Outcome(
+            passed=False,
+            is_qa_sentinel=has_qa,
+            failure_code=primary,
+            trace=trace,
+            diagnostics=tuple(diagnostics[:128]),
+        )
+    try:
+        normalized_jcs = encode_jcs_arbitrary(normalized)
+    except (BudgetExceededError, RecursionError, ValidationError, ValueError, TypeError) as exc:
+        norm_diag = FieldDiagnostic(
+            field_name="__wire__",
+            failure_code=FailureCode.MALFORMED_JSON_FRAME,
+            raw_preview="<normalized>",
+            detail=(str(exc)[:240] or "Normalized payload exceeded JCS budget."),
+        )
+        return Tier1Outcome(
+            passed=False,
+            failure_code=FailureCode.MALFORMED_JSON_FRAME,
+            trace=trace,
+            diagnostics=(norm_diag,),
+        )
+    return Tier1Outcome(passed=True, normalized_json=normalized_jcs, trace=trace)
+
+
+@jezz_callable
+def run_tier1_airlock(frame: RawWireFrame, contract: DatasetContract) -> Tier1Outcome:
+    """Execute Tier 1 hostile wire parsing, coercion, QA sentinel check, and extra-key rescue."""
+    parsed, early_failure = _parse_tier1_object(frame)
+    if early_failure is not None or parsed is None:
+        return early_failure or Tier1Outcome(passed=False)
 
     normalized: dict[str, object] = {}
     coercions: list[AppliedCoercion] = []
@@ -757,23 +854,11 @@ def run_tier1_airlock(frame: RawWireFrame, contract: DatasetContract) -> Tier1Ou
         if cons_diag is not None:
             diagnostics.append(cons_diag)
 
-    extras = _archive_undeclared_keys(parsed, declared_keys)
+    extras, extra_diag = _archive_undeclared_keys(parsed, declared_keys)
+    if extra_diag is not None:
+        diagnostics.append(extra_diag)
     trace = NormalizationTrace(
-        coercions_applied=tuple(coercions),
-        archived_extra_fields=tuple(extras),
+        coercions_applied=tuple(coercions[:256]),
+        archived_extra_fields=tuple(extras[:256]),
     )
-    if diagnostics:
-        primary = _select_primary_failure(diagnostics, has_qa)
-        return Tier1Outcome(
-            passed=False,
-            is_qa_sentinel=has_qa,
-            failure_code=primary,
-            trace=trace,
-            diagnostics=tuple(diagnostics),
-        )
-
-    return Tier1Outcome(
-        passed=True,
-        normalized_json=encode_jcs_arbitrary(normalized),
-        trace=trace,
-    )
+    return _finalize_tier1_outcome(normalized, trace, diagnostics, has_qa=has_qa)

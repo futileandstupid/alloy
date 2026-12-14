@@ -136,6 +136,29 @@ type eventComponent struct {
 	events []domain.CoreEvent
 }
 
+func addKeysToRootBucket(
+	buckets map[string]map[string]domain.CorrelationKey,
+	root string,
+	keys []domain.CorrelationKey,
+) {
+	bucket, exists := buckets[root]
+	if !exists {
+		bucket = make(map[string]domain.CorrelationKey, len(keys))
+		buckets[root] = bucket
+	}
+	for _, k := range keys {
+		bucket[encodeKeyToken(k)] = k
+	}
+}
+
+func collectBucketKeys(bucket map[string]domain.CorrelationKey) []domain.CorrelationKey {
+	unique := make([]domain.CorrelationKey, 0, len(bucket))
+	for _, k := range bucket {
+		unique = append(unique, k)
+	}
+	return domain.SortCorrelationKeys(unique)
+}
+
 func groupConnectedEvents(events []domain.CoreEvent) []eventComponent {
 	parents := make(map[string]string)
 	for _, ev := range events {
@@ -151,7 +174,7 @@ func groupConnectedEvents(events []domain.CoreEvent) []eventComponent {
 	}
 
 	groupedEvs := make(map[string][]domain.CoreEvent)
-	groupedKeys := make(map[string][]domain.CorrelationKey)
+	groupedKeys := make(map[string]map[string]domain.CorrelationKey)
 	var singletons []eventComponent
 
 	for _, ev := range events {
@@ -164,7 +187,7 @@ func groupConnectedEvents(events []domain.CoreEvent) []eventComponent {
 		}
 		root := findKeyRoot(parents, encodeKeyToken(ev.CorrelationKeys[0]))
 		groupedEvs[root] = append(groupedEvs[root], ev)
-		groupedKeys[root] = append(groupedKeys[root], ev.CorrelationKeys...)
+		addKeysToRootBucket(groupedKeys, root, ev.CorrelationKeys)
 	}
 
 	roots := make([]string, 0, len(groupedEvs))
@@ -183,7 +206,7 @@ func groupConnectedEvents(events []domain.CoreEvent) []eventComponent {
 			return evs[i].CoreUUID < evs[j].CoreUUID
 		})
 		out = append(out, eventComponent{
-			keys:   domain.SortCorrelationKeys(groupedKeys[r]),
+			keys:   collectBucketKeys(groupedKeys[r]),
 			events: evs,
 		})
 	}

@@ -126,6 +126,8 @@
           "internal/domain/airlock_test.go",
           "internal/domain/contract.go",
           "internal/domain/jcs.go",
+          "internal/domain/nfc.go",
+          "internal/domain/nfc_tables.go",
           "internal/fusion/reconciler.go",
           "internal/fusion/reconciler_test.go",
           "pkg/alloy/sdk.go",
@@ -150,45 +152,45 @@
   "permit": {
     "permit_id": "PERMIT-ALLOY-V010",
     "active_triggers": [
-      "sensitive_context",
-      "external_boundary",
+      "verification_suite",
       "constrained_domain",
-      "universal",
-      "verification_suite"
+      "external_boundary",
+      "sensitive_context",
+      "universal"
     ],
     "bound_code_ids": [
-      "JBC-COG-006",
-      "JBC-OBS-001",
-      "JBC-SEC-006",
-      "JBC-COG-003",
-      "JBC-SEC-002",
       "JBC-SEC-003",
-      "JBC-SEC-004",
-      "JBC-FLT-001",
-      "JBC-COG-001",
-      "JBC-FLT-006",
-      "JBC-DBC-001",
-      "JBC-OBS-002",
-      "JBC-COG-002",
-      "JBC-DBC-004",
-      "JBC-FLT-002",
-      "JBC-VRF-006",
-      "JBC-COG-005",
-      "JBC-VRF-004",
-      "JBC-SEC-005",
-      "JBC-VRF-001",
-      "JBC-DBC-002",
-      "JBC-COG-004",
-      "JBC-DBC-003",
-      "JBC-FLT-003",
-      "JBC-FLT-004",
-      "JBC-SEC-001",
-      "JBC-DBC-005",
       "JBC-FLT-005",
-      "JBC-VRF-002",
-      "JBC-VRF-005",
+      "JBC-COG-006",
+      "JBC-SEC-005",
+      "JBC-COG-001",
+      "JBC-COG-002",
+      "JBC-COG-004",
+      "JBC-OBS-002",
+      "JBC-OBS-001",
+      "JBC-DBC-001",
+      "JBC-DBC-002",
+      "JBC-DBC-004",
       "JBC-VRF-003",
-      "JBC-OBS-003"
+      "JBC-FLT-003",
+      "JBC-SEC-004",
+      "JBC-COG-005",
+      "JBC-VRF-006",
+      "JBC-SEC-002",
+      "JBC-VRF-005",
+      "JBC-SEC-001",
+      "JBC-VRF-004",
+      "JBC-VRF-001",
+      "JBC-DBC-003",
+      "JBC-SEC-006",
+      "JBC-OBS-003",
+      "JBC-COG-003",
+      "JBC-DBC-005",
+      "JBC-FLT-001",
+      "JBC-FLT-006",
+      "JBC-FLT-002",
+      "JBC-FLT-004",
+      "JBC-VRF-002"
     ],
     "variances": [],
     "profile": "standard",
@@ -336,40 +338,42 @@
     ]
   },
   "mutated_files": [
-    "src/alloy/domain/registry.py",
-    "pkg/alloy/sdk.go",
-    "src/alloy/domain/__init__.py",
-    "src/alloy/__init__.py",
-    "src/alloy/gateway/mcp_server.py",
-    "internal/domain/airlock.go",
-    "src/alloy/persistence/jsonl_sink.py",
-    "internal/fusion/reconciler.go",
-    "tests/__init__.py",
-    "src/alloy/gateway/sealer.py",
-    "tests/test_polyglot_python_go_parity.py",
-    "src/alloy/domain/airlock.py",
-    "src/alloy/domain/primitives.py",
-    "src/alloy/persistence/sqlite_store.py",
-    "cmd/alloy-go/main.go",
-    "tests/schemas/edge_models.py",
-    "src/alloy/domain/core.py",
-    "tests/test_persistence_and_replay.py",
-    "tests/test_domain_airlock_and_core.py",
-    "internal/domain/jcs.go",
-    "src/alloy/__main__.py",
-    "src/alloy/domain/fusion.py",
-    "src/alloy/domain/telemetry.py",
-    "internal/fusion/reconciler_test.go",
-    "tests/test_registry_fusion_and_telemetry.py",
-    "src/alloy/gateway/cli.py",
-    "pkg/alloy/sdk_test.go",
-    "src/alloy/persistence/__init__.py",
-    "internal/domain/contract.go",
-    "tests/test_gateway_cli_and_mcp.py",
     "tests/synthesizer.py",
+    "tests/test_gateway_cli_and_mcp.py",
+    "src/alloy/gateway/mcp_server.py",
+    "tests/test_domain_airlock_and_core.py",
+    "src/alloy/gateway/cli.py",
+    "src/alloy/domain/airlock.py",
+    "src/alloy/persistence/jsonl_sink.py",
+    "src/alloy/domain/registry.py",
+    "src/alloy/__init__.py",
+    "tests/test_registry_fusion_and_telemetry.py",
+    "tests/test_persistence_and_replay.py",
+    "cmd/alloy-go/main.go",
+    "internal/fusion/reconciler_test.go",
+    "tests/__init__.py",
+    "tests/test_polyglot_python_go_parity.py",
+    "internal/domain/contract.go",
+    "pkg/alloy/sdk.go",
     "tests/schemas/__init__.py",
     "src/alloy/gateway/__init__.py",
-    "internal/domain/airlock_test.go"
+    "internal/domain/nfc_tables.go",
+    "src/alloy/domain/__init__.py",
+    "src/alloy/__main__.py",
+    "internal/domain/jcs.go",
+    "internal/domain/nfc.go",
+    "pkg/alloy/sdk_test.go",
+    "src/alloy/domain/fusion.py",
+    "internal/domain/airlock.go",
+    "src/alloy/domain/primitives.py",
+    "src/alloy/domain/core.py",
+    "internal/fusion/reconciler.go",
+    "internal/domain/airlock_test.go",
+    "src/alloy/gateway/sealer.py",
+    "tests/schemas/edge_models.py",
+    "src/alloy/persistence/__init__.py",
+    "src/alloy/domain/telemetry.py",
+    "src/alloy/persistence/sqlite_store.py"
   ],
   "ratchet_scoped": false,
   "require_smt_verification": true,
@@ -449,7 +453,7 @@
         "member_id": ".",
         "language": "go",
         "wall_rating": "compartment_wall",
-        "module_count": 3,
+        "module_count": 5,
         "max_modules": 35,
         "public_symbol_count": 26,
         "breaker_count": 26,
@@ -2784,38 +2788,38 @@
       "universal"
     ],
     "effective_code_ids": [
-      "JBC-COG-006",
-      "JBC-OBS-001",
-      "JBC-SEC-006",
-      "JBC-COG-003",
-      "JBC-SEC-002",
       "JBC-SEC-003",
-      "JBC-SEC-004",
-      "JBC-FLT-001",
-      "JBC-COG-001",
-      "JBC-FLT-006",
-      "JBC-DBC-001",
-      "JBC-OBS-002",
-      "JBC-COG-002",
-      "JBC-DBC-004",
-      "JBC-FLT-002",
-      "JBC-VRF-006",
-      "JBC-COG-005",
-      "JBC-VRF-004",
-      "JBC-SEC-005",
-      "JBC-VRF-001",
-      "JBC-DBC-002",
-      "JBC-COG-004",
-      "JBC-DBC-003",
-      "JBC-FLT-003",
-      "JBC-FLT-004",
-      "JBC-SEC-001",
-      "JBC-DBC-005",
       "JBC-FLT-005",
-      "JBC-VRF-002",
-      "JBC-VRF-005",
+      "JBC-COG-006",
+      "JBC-SEC-005",
+      "JBC-COG-001",
+      "JBC-COG-002",
+      "JBC-COG-004",
+      "JBC-OBS-002",
+      "JBC-OBS-001",
+      "JBC-DBC-001",
+      "JBC-DBC-002",
+      "JBC-DBC-004",
       "JBC-VRF-003",
-      "JBC-OBS-003"
+      "JBC-FLT-003",
+      "JBC-SEC-004",
+      "JBC-COG-005",
+      "JBC-VRF-006",
+      "JBC-SEC-002",
+      "JBC-VRF-005",
+      "JBC-SEC-001",
+      "JBC-VRF-004",
+      "JBC-VRF-001",
+      "JBC-DBC-003",
+      "JBC-SEC-006",
+      "JBC-OBS-003",
+      "JBC-COG-003",
+      "JBC-DBC-005",
+      "JBC-FLT-001",
+      "JBC-FLT-006",
+      "JBC-FLT-002",
+      "JBC-FLT-004",
+      "JBC-VRF-002"
     ],
     "section_verdicts": [
       {
@@ -2823,224 +2827,224 @@
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-COG-002",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-COG-003",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via module_graph: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via module_graph: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-COG-004",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-COG-005",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-COG-006",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via module_graph: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via module_graph: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-DBC-001",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-DBC-002",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-DBC-003",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-DBC-004",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-DBC-005",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-FLT-001",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-FLT-002",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-FLT-003",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-FLT-004",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-FLT-005",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-FLT-006",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-OBS-001",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-OBS-002",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-OBS-003",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-SEC-001",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-SEC-002",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-SEC-003",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-SEC-004",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-SEC-005",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-SEC-006",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-VRF-001",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via ast_static: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via ast_static: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-VRF-002",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via token_lexical: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via token_lexical: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-VRF-003",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via module_graph: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via module_graph: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-VRF-004",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via token_lexical: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via token_lexical: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-VRF-005",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via gate_attestation: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via gate_attestation: 0 violation(s), 0 waived."
       },
       {
         "code_id": "JBC-VRF-006",
         "passed": true,
         "violation_count": 0,
         "waived_count": 0,
-        "evidence_summary": "Inspected 34 unit(s) via gate_attestation: 0 violation(s), 0 waived."
+        "evidence_summary": "Inspected 36 unit(s) via gate_attestation: 0 violation(s), 0 waived."
       }
     ],
     "findings": []
@@ -3083,10 +3087,10 @@
       "JBC-VRF-006"
     ],
     "exercised_variance_ids": [],
-    "artifact_digest": "3247f04df25879e2c486779057538a02ebeaf27ab8bd8e3946270103c2766b3b",
+    "artifact_digest": "6f1af53e7406b9113d65cb606a592211f7d65020ffff7e0480ded7b3df4bc5d9",
     "blueprint_netlist_digest": "sha256:653e0648d42038a1ee1b2e319099134b8374d9026dc17b6c88e88abdf12eb17f",
-    "smt_proof_digest": "sha256:d71fb9aa81fd55a1aacefb8e5cd4e14a54997613623edd47533ac6c7e7c5c86e",
-    "proved_deductive_count": 6,
-    "inspector_seal": "sha256:4bad482a07d666ff6d0f441cd7240dd522b4f08640f26cb9987632f8e5e6c4e8"
+    "smt_proof_digest": "sha256:194db840942e33da44f982b381ac22ba4d9fd9a4ddb2a9042c2c16d4e8850d8d",
+    "proved_deductive_count": 7,
+    "inspector_seal": "sha256:52a500933350f9fa3b412ffd873af2c797748d197bdcb0c42a716a9c04a4071c"
   }
 }

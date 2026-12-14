@@ -62,7 +62,7 @@ class ScheduledPaymentEvent(CoreRecord, BaseModel):
         PaymentDirection,
         AlloyFieldMeta(
             wire_aliases=("dir",),
-            enum_aliases=(EnumAliasEntry(alias="Debit Payment", canonical="DEBIT"),),
+            enum_aliases=(EnumAliasEntry(alias_folded="Debit Payment", canonical_value="DEBIT"),),
         ),
     ]
     scheduled_minor: Annotated[
@@ -147,5 +147,6 @@ uv run jezz inspect . --language python --language go
 uv run jezz blueprint . --verify-target blueprint.json
 uv run jezz prove .
 uv run jezz prove . --symbol conservation_delta_minor --require-deductive
+uv run jezz prove . --symbol verify_minor_unit_conservation --require-deductive
 uv run jezz audit dossier.json --repo .
 ```

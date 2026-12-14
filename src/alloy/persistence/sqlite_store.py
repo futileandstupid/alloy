@@ -50,28 +50,30 @@ _SCHEMA_STATEMENTS: Final[tuple[str, ...]] = (
     """,
     """
     CREATE TABLE IF NOT EXISTS qa_quarantine (
-        wire_sha256 TEXT PRIMARY KEY,
         event_source TEXT NOT NULL,
         event_discriminator TEXT NOT NULL,
+        wire_sha256 TEXT NOT NULL,
         schema_version TEXT NOT NULL,
         ingested_at TEXT NOT NULL,
         quarantined_at TEXT NOT NULL,
         error_fingerprint TEXT NOT NULL,
-        record_json TEXT NOT NULL
+        record_json TEXT NOT NULL,
+        PRIMARY KEY (event_source, event_discriminator, wire_sha256)
     )
     """,
     """
     CREATE TABLE IF NOT EXISTS malformed_quarantine (
-        wire_sha256 TEXT PRIMARY KEY,
         event_source TEXT NOT NULL,
         event_discriminator TEXT NOT NULL,
+        wire_sha256 TEXT NOT NULL,
         schema_version TEXT NOT NULL,
         ingested_at TEXT NOT NULL,
         quarantined_at TEXT NOT NULL,
         failure_code TEXT NOT NULL,
         error_fingerprint TEXT NOT NULL,
         replayed_core_uuid TEXT,
-        record_json TEXT NOT NULL
+        record_json TEXT NOT NULL,
+        PRIMARY KEY (event_source, event_discriminator, wire_sha256)
     )
     """,
     """
@@ -130,10 +132,37 @@ class QuarantineReplaySummary(BaseModel):
 def _connect_confined_db(db_target: ContainedPath) -> sqlite3.Connection:
     db_target.resolved_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_target.resolved_path), timeout=30.0)
+    conn.execute("PRAGMA journal_mode=WAL")
     with conn:
         for ddl in _SCHEMA_STATEMENTS:
             conn.execute(ddl)
     return conn
+
+
+def _connect_readonly_db(db_target: ContainedPath) -> sqlite3.Connection | None:
+    if not db_target.resolved_path.is_file():
+        return None
+    ro_uri = f"{db_target.resolved_path.as_uri()}?mode=ro"
+    return sqlite3.connect(ro_uri, uri=True, timeout=30.0)
+
+
+def _query_readonly_rows(
+    db_target: ContainedPath,
+    sql: str,
+    params: tuple[object, ...],
+    limit: int,
+) -> list[tuple[object, ...]]:
+    conn = _connect_readonly_db(db_target)
+    if conn is None:
+        return []
+    with closing(conn):
+        try:
+            cur = conn.execute(sql, params)
+            return list(cur.fetchmany(limit))
+        except sqlite3.OperationalError as exc:
+            if "no such table" in str(exc).lower():
+                return []
+            raise
 
 
 def _insert_validated_row(conn: sqlite3.Connection, item: ValidatedCoreEnvelope) -> None:
@@ -166,14 +195,14 @@ def _insert_qa_row(conn: sqlite3.Connection, item: QaSentinelQuarantine) -> None
     conn.execute(
         """
         INSERT OR REPLACE INTO qa_quarantine (
-            wire_sha256, event_source, event_discriminator, schema_version,
+            event_source, event_discriminator, wire_sha256, schema_version,
             ingested_at, quarantined_at, error_fingerprint, record_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            item.frame.wire_sha256,
             item.frame.event_source,
             item.frame.event_discriminator,
+            item.frame.wire_sha256,
             item.schema_version,
             item.frame.ingested_at,
             item.quarantined_at,
@@ -186,16 +215,26 @@ def _insert_qa_row(conn: sqlite3.Connection, item: QaSentinelQuarantine) -> None
 def _insert_malformed_row(conn: sqlite3.Connection, item: MalformedQuarantine) -> None:
     conn.execute(
         """
-        INSERT OR REPLACE INTO malformed_quarantine (
-            wire_sha256, event_source, event_discriminator, schema_version,
+        INSERT INTO malformed_quarantine (
+            event_source, event_discriminator, wire_sha256, schema_version,
             ingested_at, quarantined_at, failure_code, error_fingerprint,
             replayed_core_uuid, record_json
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)
+        ON CONFLICT(event_source, event_discriminator, wire_sha256) DO UPDATE SET
+            schema_version = excluded.schema_version,
+            quarantined_at = excluded.quarantined_at,
+            failure_code = excluded.failure_code,
+            error_fingerprint = excluded.error_fingerprint,
+            record_json = excluded.record_json,
+            replayed_core_uuid = COALESCE(
+                malformed_quarantine.replayed_core_uuid,
+                excluded.replayed_core_uuid
+            )
         """,
         (
-            item.frame.wire_sha256,
             item.frame.event_source,
             item.frame.event_discriminator,
+            item.frame.wire_sha256,
             item.schema_version,
             item.frame.ingested_at,
             item.quarantined_at,
@@ -244,16 +283,16 @@ def query_validated_envelopes(
 ) -> Annotated[tuple[CoreEvent, ...], Field(max_length=5000)]:
     """Fetch bounded CoreEvents ordered deterministically by source_event_at and core_uuid."""
     target = ContainedPath.from_parts(workspace_root.resolve(), db_rel_path)
-    with closing(_connect_confined_db(target)) as conn:
-        cur = conn.execute(
-            """
-            SELECT core_event_json FROM core_events
-            ORDER BY source_event_at ASC, core_uuid ASC
-            LIMIT ?
-            """,
-            (limit,),
-        )
-        rows = cur.fetchmany(limit)
+    rows = _query_readonly_rows(
+        target,
+        """
+        SELECT core_event_json FROM core_events
+        ORDER BY source_event_at ASC, core_uuid ASC
+        LIMIT ?
+        """,
+        (limit,),
+        limit,
+    )
     return tuple(CoreEvent.model_validate_json(str(r[0])) for r in rows)
 
 
@@ -267,28 +306,30 @@ def query_pending_malformed(
 ) -> Annotated[tuple[MalformedQuarantine, ...], Field(max_length=5000)]:
     """Query bounded un-healed MalformedQuarantine records optionally filtered by fingerprint."""
     target = ContainedPath.from_parts(workspace_root.resolve(), db_rel_path)
-    with closing(_connect_confined_db(target)) as conn:
-        if error_fingerprint is not None:
-            cur = conn.execute(
-                """
-                SELECT record_json FROM malformed_quarantine
-                WHERE replayed_core_uuid IS NULL AND error_fingerprint = ?
-                ORDER BY ingested_at ASC, wire_sha256 ASC
-                LIMIT ?
-                """,
-                (error_fingerprint, limit),
-            )
-        else:
-            cur = conn.execute(
-                """
-                SELECT record_json FROM malformed_quarantine
-                WHERE replayed_core_uuid IS NULL
-                ORDER BY ingested_at ASC, wire_sha256 ASC
-                LIMIT ?
-                """,
-                (limit,),
-            )
-        rows = cur.fetchmany(limit)
+    if error_fingerprint is not None:
+        rows = _query_readonly_rows(
+            target,
+            """
+            SELECT record_json FROM malformed_quarantine
+            WHERE replayed_core_uuid IS NULL AND error_fingerprint = ?
+            ORDER BY ingested_at ASC, event_source ASC, event_discriminator ASC, wire_sha256 ASC
+            LIMIT ?
+            """,
+            (error_fingerprint, limit),
+            limit,
+        )
+    else:
+        rows = _query_readonly_rows(
+            target,
+            """
+            SELECT record_json FROM malformed_quarantine
+            WHERE replayed_core_uuid IS NULL
+            ORDER BY ingested_at ASC, event_source ASC, event_discriminator ASC, wire_sha256 ASC
+            LIMIT ?
+            """,
+            (limit,),
+            limit,
+        )
     return tuple(MalformedQuarantine.model_validate_json(str(r[0])) for r in rows)
 
 
@@ -331,16 +372,28 @@ def replay_quarantine_frames(
                     """
                     UPDATE malformed_quarantine
                     SET replayed_core_uuid = ?
-                    WHERE wire_sha256 = ?
+                    WHERE event_source = ? AND event_discriminator = ? AND wire_sha256 = ?
                     """,
-                    (outcome.core_event.core_uuid, held.frame.wire_sha256),
+                    (
+                        outcome.core_event.core_uuid,
+                        held.frame.event_source,
+                        held.frame.event_discriminator,
+                        held.frame.wire_sha256,
+                    ),
                 )
                 healed_uuids.append(outcome.core_event.core_uuid)
             elif isinstance(outcome, QaSentinelQuarantine):
                 _insert_qa_row(conn, outcome)
                 conn.execute(
-                    "DELETE FROM malformed_quarantine WHERE wire_sha256 = ?",
-                    (held.frame.wire_sha256,),
+                    """
+                    DELETE FROM malformed_quarantine
+                    WHERE event_source = ? AND event_discriminator = ? AND wire_sha256 = ?
+                    """,
+                    (
+                        held.frame.event_source,
+                        held.frame.event_discriminator,
+                        held.frame.wire_sha256,
+                    ),
                 )
                 qa_count += 1
             else:

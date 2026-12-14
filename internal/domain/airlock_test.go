@@ -1,6 +1,7 @@
 package domain_test
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -112,5 +113,84 @@ func TestQaSentinelAndMalformedQuarantineRouting(t *testing.T) {
 	badDisp, err := domain.IngestWireFrame(badFrame, contract, "2026-04-15T12:00:01.000Z")
 	if err != nil || badDisp.Lane != "malformed_quarantine" || badDisp.FailureCode != "unmodeled_enum_token" {
 		t.Fatalf("expected unmodeled_enum_token quarantine, got %+v (%v)", badDisp, err)
+	}
+}
+
+func TestFullUAX15NFCAndRFC8785Floats(t *testing.T) {
+	nfcPairs := [][2]string{
+		{"O\u0308sterreich", "Österreich"},
+		{"Mario Rossi\u0300", "Mario Rossì"},
+		{"A\u030angstro\u0308m", "Ångström"},
+		{"\u212bngstrom", "Ångstrom"},
+		{"\u1100\u1161\u11a8", "각"},
+	}
+	for _, pair := range nfcPairs {
+		if got := domain.NormalizeNFCText(pair[0]); got != pair[1] {
+			t.Fatalf("NormalizeNFCText(%q) = %q, want %q", pair[0], got, pair[1])
+		}
+	}
+
+	floatPairs := [][2]string{
+		{"1000000.0", "1000000"},
+		{"0.00001", "0.00001"},
+		{"1e-5", "0.00001"},
+		{"1e-7", "1e-7"},
+		{"1e20", "100000000000000000000"},
+		{"1e21", "1e+21"},
+	}
+	for _, pair := range floatPairs {
+		got, err := domain.CanonicalizeJCS(pair[0])
+		if err != nil || got != pair[1] {
+			t.Fatalf("CanonicalizeJCS(%s) = %q (%v), want %q", pair[0], got, err, pair[1])
+		}
+	}
+}
+
+func TestQaSentinelOptOutSeparatorsAndExtraBounds(t *testing.T) {
+	if domain.IsQaSentinelToken("test_panel_cbc", []string{}) {
+		t.Fatalf("expected empty sentinels to disable QA prefix matching")
+	}
+	if !domain.IsQaSentinelToken("test run 99", []string{"test", "qasmoke"}) {
+		t.Fatalf("expected space-separated test prefix to match QA sentinels")
+	}
+
+	bundleJSON := `{
+		"bundle_version":"1-0-0",
+		"contracts":[{
+			"event_source":"svc",
+			"event_discriminator":"ev.checked",
+			"schema_version":"1-0-0",
+			"source_timestamp_field":"source_event_at",
+			"qa_sentinel_tokens":[],
+			"fields":[
+				{"field_name":"code","wire_aliases":[],"kind":"string","required":true,"currency_scale":2,"enum_members":[],"enum_aliases":[],"check_qa_sentinel":true,"min_length":3,"max_length":10,"pattern":"^PMT-[0-9]+$"},
+				{"field_name":"ccy","wire_aliases":[],"kind":"currency_code","required":true,"currency_scale":2,"enum_members":[],"enum_aliases":[],"check_qa_sentinel":false},
+				{"field_name":"dir","wire_aliases":[],"kind":"enum","required":true,"currency_scale":2,"enum_members":["DEBIT"],"enum_aliases":[{"alias_folded":"Debit Payment","canonical_value":"DEBIT"}],"check_qa_sentinel":false},
+				{"field_name":"source_event_at","wire_aliases":[],"kind":"utc_timestamp","required":true,"currency_scale":2,"enum_members":[],"enum_aliases":[],"check_qa_sentinel":false}
+			]
+		}]
+	}`
+	bundle, err := domain.ParseContractBundleJSON(bundleJSON)
+	if err != nil {
+		t.Fatalf("parse contract bundle failed: %v", err)
+	}
+	contract := bundle.Contracts[0]
+
+	var extraBuilder strings.Builder
+	extraBuilder.WriteString(`{"code":"PMT-9","ccy":"USD","dir":"Debit Payment","source_event_at":"2026-04-15 13:15:00Z","":"blank"`)
+	for i := 0; i < 260; i++ {
+		extraBuilder.WriteString(fmt.Sprintf(`,"extra_%03d":%d`, i, i))
+	}
+	extraBuilder.WriteByte('}')
+	okFrame, err := domain.FrameRawWire("svc", "ev.checked", extraBuilder.String(), "2026-04-15T12:00:00.000Z")
+	if err != nil {
+		t.Fatalf("frame okFrame: %v", err)
+	}
+	okDisp, err := domain.IngestWireFrame(okFrame, contract, "2026-04-15T12:00:01.000Z")
+	if err != nil || okDisp.Lane != "validated" || len(okDisp.Trace.ArchivedExtraFields) != 256 {
+		t.Fatalf("expected validated with 256 extras, got lane=%s extras=%d err=%v", okDisp.Lane, len(okDisp.Trace.ArchivedExtraFields), err)
+	}
+	if okDisp.Trace.ArchivedExtraFields[0].WireKey != "_" {
+		t.Fatalf("expected blank extra key normalized to '_', got %q", okDisp.Trace.ArchivedExtraFields[0].WireKey)
 	}
 }

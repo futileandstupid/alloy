@@ -74,7 +74,7 @@
       "member_id": ".",
       "language": "go",
       "wall_rating": "compartment_wall",
-      "module_count": 3,
+      "module_count": 5,
       "max_modules": 35,
       "public_symbol_count": 26,
       "breaker_count": 26,
