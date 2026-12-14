@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 var (
@@ -83,6 +85,9 @@ type FieldCoercionSpec struct {
 	CheckQaSentinel      bool             `json:"check_qa_sentinel"`
 	MinInt               *int64           `json:"min_int"`
 	MaxInt               *int64           `json:"max_int"`
+	MinLength            *int             `json:"min_length"`
+	MaxLength            *int             `json:"max_length"`
+	Pattern              *string          `json:"pattern"`
 }
 
 func isSupportedFieldKind(kind string) bool {
@@ -92,6 +97,19 @@ func isSupportedFieldKind(kind string) bool {
 	default:
 		return false
 	}
+}
+
+func (f FieldCoercionSpec) validateStringSpecBounds() error {
+	if (f.MinLength != nil && *f.MinLength < 0) || (f.MaxLength != nil && *f.MaxLength < 0) {
+		return ErrContractBounds
+	}
+	if f.MinLength != nil && f.MaxLength != nil && *f.MinLength > *f.MaxLength {
+		return ErrContractBounds
+	}
+	if f.Pattern != nil && len(*f.Pattern) > 512 {
+		return ErrContractBounds
+	}
+	return nil
 }
 
 func (f FieldCoercionSpec) Validate() error {
@@ -104,12 +122,146 @@ func (f FieldCoercionSpec) Validate() error {
 	if len(f.WireAliases) > 16 || len(f.EnumMembers) > 128 || len(f.EnumAliases) > 256 {
 		return ErrContractBounds
 	}
+	if err := f.validateStringSpecBounds(); err != nil {
+		return err
+	}
 	for _, alias := range f.EnumAliases {
 		if err := alias.Validate(); err != nil {
 			return fmt.Errorf("enum alias: %w", err)
 		}
 	}
 	return nil
+}
+
+func translatePythonRegexForRE2(pat string) string {
+	var buf strings.Builder
+	for i := 0; i < len(pat); i++ {
+		if pat[i] == '\\' && i+1 < len(pat) {
+			next := pat[i+1]
+			if next == 'Z' {
+				buf.WriteString(`\z`)
+			} else {
+				buf.WriteByte('\\')
+				buf.WriteByte(next)
+			}
+			i++
+			continue
+		}
+		buf.WriteByte(pat[i])
+	}
+	return buf.String()
+}
+
+func (f FieldCoercionSpec) checkStringConstraints(val string) error {
+	runeLen := utf8.RuneCountInString(val)
+	if f.MinLength != nil && runeLen < *f.MinLength {
+		return ErrFieldCoercion
+	}
+	if f.MaxLength != nil && runeLen > *f.MaxLength {
+		return ErrFieldCoercion
+	}
+	if f.Pattern != nil && *f.Pattern != "" {
+		matched, err := regexp.MatchString(translatePythonRegexForRE2(*f.Pattern), val)
+		if err != nil || !matched {
+			return ErrFieldCoercion
+		}
+	}
+	return nil
+}
+
+func truncateRunes(s string, maxRunes int) string {
+	runes := []rune(s)
+	if len(runes) <= maxRunes {
+		return s
+	}
+	return string(runes[:maxRunes])
+}
+
+func newDiag(fieldName string, failureCode string, preview string, detail string) FieldDiagnostic {
+	return FieldDiagnostic{
+		FieldName:   fieldName,
+		FailureCode: failureCode,
+		RawPreview:  preview,
+		Detail:      detail,
+	}
+}
+
+func splitFoldSegments(trimmed string) []string {
+	out := make([]string, 0, 4)
+	var cur strings.Builder
+	for _, r := range trimmed {
+		switch r {
+		case ' ', '_', '-', '/', '.':
+			if cur.Len() > 0 {
+				out = append(out, cur.String())
+				cur.Reset()
+			}
+		default:
+			cur.WriteRune(r)
+		}
+	}
+	if cur.Len() > 0 {
+		out = append(out, cur.String())
+	}
+	return out
+}
+
+func isUpperASCII3(s string) bool {
+	return len(s) == 3 &&
+		s[0] >= 'A' && s[0] <= 'Z' &&
+		s[1] >= 'A' && s[1] <= 'Z' &&
+		s[2] >= 'A' && s[2] <= 'Z'
+}
+
+func normalizeExtraWireKey(rawKey string) string {
+	clipped := truncateRunes(rawKey, 512)
+	trimmed := strings.TrimSpace(NormalizeNFCText(clipped))
+	if trimmed == "" {
+		return "_"
+	}
+	return truncateRunes(trimmed, 128)
+}
+
+func decodeJSONStringToken(jcsTok string) (string, bool) {
+	trimmed := strings.TrimSpace(jcsTok)
+	if trimmed == "" || trimmed == "null" || !strings.HasPrefix(trimmed, `"`) {
+		return "", false
+	}
+	var out string
+	if err := json.Unmarshal([]byte(trimmed), &out); err != nil {
+		return "", false
+	}
+	return out, true
+}
+
+func checkTier2StringSpecs(fields []FieldCoercionSpec, normPairs map[string]string) []FieldDiagnostic {
+	diags := make([]FieldDiagnostic, 0)
+	for _, spec := range fields {
+		if spec.Kind != "string" {
+			continue
+		}
+		jcsTok, exists := normPairs[spec.FieldName]
+		if !exists {
+			continue
+		}
+		strVal, isStr := decodeJSONStringToken(jcsTok)
+		if !isStr {
+			continue
+		}
+		if err := spec.checkStringConstraints(strVal); err != nil {
+			preview := strings.TrimSpace(strVal)
+			if preview == "" {
+				preview = "<rejected>"
+			}
+			diags = append(diags, newDiag(
+				spec.FieldName,
+				"tier2_schema_rejection",
+				truncateRunes(preview, 80),
+				err.Error(),
+			))
+		}
+	}
+	return diags
 }
 
 type ConservationRuleSpec struct {

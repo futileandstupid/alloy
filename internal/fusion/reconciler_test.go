@@ -1,6 +1,7 @@
 package fusion_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/futileandstupid/alloy/internal/domain"
@@ -104,5 +105,40 @@ func TestConservationHelpersBounds(t *testing.T) {
 	delta, err := fusion.CheckConservationDelta(125050, 125000, 50)
 	if err != nil || delta != 0 {
 		t.Fatalf("expected zero delta after adjustment, got %d (%v)", delta, err)
+	}
+}
+
+func TestManyEventComponentCorrelationKeyDeduplication(t *testing.T) {
+	events := make([]domain.CoreEvent, 0, 33)
+	sharedKeys := []domain.CorrelationKey{
+		{Namespace: "loan_id", Value: "LN-SHARED"},
+		{Namespace: "sched_id", Value: "SCH-SHARED"},
+	}
+	for i := 0; i < 33; i++ {
+		ev, err := buildTestCoreEvent(
+			"scheduler",
+			"loan.scheduled",
+			sharedKeys,
+			fmt.Sprintf(`{"scheduled_minor":%d,"seq":%d}`, 100+i, i),
+		)
+		if err != nil {
+			t.Fatalf("build event %d: %v", i, err)
+		}
+		events = append(events, ev)
+	}
+	spec := fusion.LifecycleFusionSpec{
+		LifecycleName:          "auto_loan_payment",
+		RequiredDiscriminators: []string{"loan.scheduled"},
+		AnchorDiscriminator:    "loan.scheduled",
+		AnchorAmountField:      "scheduled_minor",
+		TerminalDiscriminator:  "loan.scheduled",
+		TerminalAmountField:    "scheduled_minor",
+	}
+	records, err := fusion.FuseLifecycleEvents(events, spec)
+	if err != nil {
+		t.Fatalf("fuse 33 events failed: %v", err)
+	}
+	if len(records) != 1 || len(records[0].CorrelationKeys) != 2 {
+		t.Fatalf("expected 1 component with 2 deduplicated keys, got %+v", records)
 	}
 }

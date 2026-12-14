@@ -20,7 +20,6 @@ from alloy.domain.primitives import (
     CorrelationKeyTuple,
     MinorUnitsInt,
     Sha256DigestStr,
-    conservation_delta_minor,
     sha256_wire_digest,
     sort_correlation_keys,
 )
@@ -129,7 +128,7 @@ def _group_connected_events(
             _union_key_pair(parents, pairs[0], pairs[idx])
 
     grouped_events: dict[tuple[str, str], list[CoreEvent]] = {}
-    grouped_keys: dict[tuple[str, str], list[CorrelationKey]] = {}
+    grouped_keys: dict[tuple[str, str], dict[tuple[str, str], CorrelationKey]] = {}
     singleton_groups: list[tuple[CorrelationKeyTuple, tuple[CoreEvent, ...]]] = []
 
     for ev in events:
@@ -139,11 +138,13 @@ def _group_connected_events(
         first_pair = (ev.correlation_keys[0].namespace, ev.correlation_keys[0].value)
         root = _find_key_root(parents, first_pair)
         grouped_events.setdefault(root, []).append(ev)
-        grouped_keys.setdefault(root, []).extend(ev.correlation_keys)
+        key_bucket = grouped_keys.setdefault(root, {})
+        for key in ev.correlation_keys:
+            key_bucket[(key.namespace, key.value)] = key
 
     assembled: list[tuple[CorrelationKeyTuple, tuple[CoreEvent, ...]]] = []
     for root in sorted(grouped_events):
-        sorted_keys = sort_correlation_keys(grouped_keys[root])
+        sorted_keys = sort_correlation_keys(tuple(grouped_keys[root].values()))
         ordered_evs = tuple(
             sorted(grouped_events[root], key=lambda e: (e.source_event_at, e.core_uuid))
         )
@@ -181,7 +182,7 @@ def _compute_component_id(
 
 @icontract.ensure(
     lambda expected_minor, actual_minor, adjustment_minor, result: (
-        result[1] == (actual_minor + adjustment_minor) - expected_minor
+        result == (actual_minor + adjustment_minor) - expected_minor
     )
 )
 @jezz_callable
@@ -189,12 +190,9 @@ def verify_minor_unit_conservation(
     expected_minor: MinorUnitsInt,
     actual_minor: MinorUnitsInt,
     adjustment_minor: MinorUnitsInt = 0,
-) -> tuple[FusionVerdict, MinorUnitsInt]:
+) -> int:
     """Verify exact integer minor-unit conservation including optional signed adjustments."""
-    effective_actual = actual_minor + adjustment_minor
-    delta = conservation_delta_minor(expected_minor, effective_actual)
-    verdict = FusionVerdict.RECONCILED if delta == 0 else FusionVerdict.CONSERVATION_MISMATCH
-    return verdict, delta
+    return (actual_minor + adjustment_minor) - expected_minor
 
 
 @jezz_callable
@@ -231,7 +229,10 @@ def fuse_lifecycle_events(
                 spec.adjustment_amount_field,
             )
 
-        cons_verdict, delta = verify_minor_unit_conservation(expected, actual, adj)
+        delta = verify_minor_unit_conservation(expected, actual, adj)
+        cons_verdict = (
+            FusionVerdict.RECONCILED if delta == 0 else FusionVerdict.CONSERVATION_MISMATCH
+        )
         verdict = FusionVerdict.INCOMPLETE_LIFECYCLE if missing else cons_verdict
         comp_id = _compute_component_id(spec.lifecycle_name, comp_keys, comp_events)
         records.append(

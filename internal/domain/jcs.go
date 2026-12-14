@@ -50,73 +50,6 @@ type jcsNode struct {
 	members  []jcsMember
 }
 
-func composeAcuteOrGrave(base rune, mark rune) (rune, bool) {
-	if mark == 0x0301 {
-		pairs := map[rune]rune{
-			'a': 'á', 'e': 'é', 'i': 'í', 'o': 'ó', 'u': 'ú',
-			'A': 'Á', 'E': 'É', 'I': 'Í', 'O': 'Ó', 'U': 'Ú',
-		}
-		res, ok := pairs[base]
-		return res, ok
-	}
-	if mark == 0x0300 {
-		pairs := map[rune]rune{'a': 'à', 'e': 'è', 'u': 'ù', 'A': 'À', 'E': 'È', 'U': 'Ù'}
-		res, ok := pairs[base]
-		return res, ok
-	}
-	return 0, false
-}
-
-func composeOtherMark(base rune, mark rune) (rune, bool) {
-	key := (uint64(base) << 32) | uint64(mark)
-	pairs := map[uint64]rune{
-		(uint64('a') << 32) | 0x0302: 'â',
-		(uint64('e') << 32) | 0x0302: 'ê',
-		(uint64('i') << 32) | 0x0302: 'î',
-		(uint64('o') << 32) | 0x0302: 'ô',
-		(uint64('u') << 32) | 0x0302: 'û',
-		(uint64('n') << 32) | 0x0303: 'ñ',
-		(uint64('N') << 32) | 0x0303: 'Ñ',
-		(uint64('a') << 32) | 0x0303: 'ã',
-		(uint64('o') << 32) | 0x0303: 'õ',
-		(uint64('a') << 32) | 0x0308: 'ä',
-		(uint64('e') << 32) | 0x0308: 'ë',
-		(uint64('i') << 32) | 0x0308: 'ï',
-		(uint64('o') << 32) | 0x0308: 'ö',
-		(uint64('u') << 32) | 0x0308: 'ü',
-		(uint64('c') << 32) | 0x0327: 'ç',
-		(uint64('C') << 32) | 0x0327: 'Ç',
-	}
-	res, ok := pairs[key]
-	return res, ok
-}
-
-func composeCombiningMark(base rune, mark rune) (rune, bool) {
-	if res, ok := composeAcuteOrGrave(base, mark); ok {
-		return res, true
-	}
-	return composeOtherMark(base, mark)
-}
-
-func NormalizeNFCText(raw string) string {
-	if len(raw) == 0 || len(raw) > 1_048_576 {
-		return raw
-	}
-	runes := []rune(raw)
-	out := make([]rune, 0, len(runes))
-	for i := 0; i < len(runes); i++ {
-		r := runes[i]
-		if len(out) > 0 {
-			if composed, ok := composeCombiningMark(out[len(out)-1], r); ok {
-				out[len(out)-1] = composed
-				continue
-			}
-		}
-		out = append(out, r)
-	}
-	return string(out)
-}
-
 func compareUTF16Keys(left string, right string) bool {
 	u1 := utf16.Encode([]rune(left))
 	u2 := utf16.Encode([]rune(right))
@@ -160,6 +93,59 @@ func writeJCSString(buf *bytes.Buffer, raw string) {
 		}
 	}
 	buf.WriteByte('"')
+}
+
+func extractES6FloatDigits(absVal float64) (string, int) {
+	sci := strconv.FormatFloat(absVal, 'e', -1, 64)
+	mantStr, expStr, found := strings.Cut(sci, "e")
+	if !found {
+		return "0", 1
+	}
+	expVal, err := strconv.Atoi(expStr)
+	if err != nil {
+		return "0", 1
+	}
+	digits := strings.TrimRight(strings.ReplaceAll(mantStr, ".", ""), "0")
+	if digits == "" {
+		digits = "0"
+	}
+	return digits, expVal + 1
+}
+
+func formatES6UnsignedBody(digits string, n int) string {
+	k := len(digits)
+	if k <= n && n <= 21 {
+		return digits + strings.Repeat("0", n-k)
+	}
+	if 0 < n && n <= 21 {
+		return digits[:n] + "." + digits[n:]
+	}
+	if -5 <= n && n <= 0 {
+		return "0." + strings.Repeat("0", -n) + digits
+	}
+	mant := digits
+	if k > 1 {
+		mant = digits[:1] + "." + digits[1:]
+	}
+	exp := n - 1
+	expSign := "+"
+	if exp < 0 {
+		expSign = "-"
+		exp = -exp
+	}
+	return mant + "e" + expSign + strconv.Itoa(exp)
+}
+
+func formatJCSFloat(val float64) string {
+	if val == 0 {
+		return "0"
+	}
+	signPrefix := ""
+	if val < 0 {
+		signPrefix = "-"
+	}
+	digits, n := extractES6FloatDigits(math.Abs(val))
+	return signPrefix + formatES6UnsignedBody(digits, n)
 }
 
 func parseJCSNumber(num json.Number) (jcsNode, error) {
@@ -308,11 +294,7 @@ func encodeJCSNode(buf *bytes.Buffer, node jcsNode, remainingDepth int) error {
 	case jcsInt:
 		buf.WriteString(strconv.FormatInt(node.intVal, 10))
 	case jcsFloat:
-		if node.floatVal == 0 {
-			buf.WriteByte('0')
-		} else {
-			buf.WriteString(strconv.FormatFloat(node.floatVal, 'g', -1, 64))
-		}
+		buf.WriteString(formatJCSFloat(node.floatVal))
 	case jcsString:
 		writeJCSString(buf, node.strVal)
 	case jcsArray:

@@ -1,6 +1,8 @@
 """Alloy stdio MCP server for contract compilation, dry-run airlock inspection, and replay."""
 
 import asyncio
+import tomllib
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, Final
 
@@ -12,6 +14,7 @@ from jezz.guards import (
     InstanceGuard,
     NonNegativeInt,
     jezz_callable,
+    read_bounded_text,
 )
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -21,6 +24,7 @@ from pydantic import BaseModel, BeforeValidator, Field, ValidationError
 from alloy.domain import (
     DatasetContractBundle,
     GuardedSchemaCatalog,
+    QaSentinelQuarantine,
     SchemaCatalog,
     Sha256DigestStr,
     StreamDisposition,
@@ -41,6 +45,7 @@ from alloy.persistence import (
 )
 
 type GuardedMcpServer = Annotated[MCPServer[object], InstanceGuard(MCPServer)]
+type AllowedPackagesSeq = Annotated[Sequence[IdentifierStr], Field(max_length=64)]
 
 
 def _coerce_mcp_wire_str(val: object) -> object:
@@ -98,13 +103,30 @@ class IngestBatchToolReport(BaseModel):
     ] = ()
 
 
+def _load_allowed_discover_packages(anchor: Path) -> frozenset[str]:
+    pyproject_cp = ContainedPath.from_parts(anchor, "pyproject.toml")
+    if not pyproject_cp.resolved_path.is_file():
+        return frozenset()
+    raw = tomllib.loads(read_bounded_text(pyproject_cp))
+    tool_tbl = raw.get("tool")
+    alloy_tbl = tool_tbl.get("alloy") if isinstance(tool_tbl, dict) else None
+    pkgs = alloy_tbl.get("allowed_discover_packages") if isinstance(alloy_tbl, dict) else None
+    if not isinstance(pkgs, list):
+        return frozenset()
+    return frozenset(item.strip() for item in pkgs if isinstance(item, str) and item.strip())
+
+
 def _resolve_active_catalog(
     injected: SchemaCatalog | None,
     discover_package: str,
+    allowed_packages: frozenset[str],
 ) -> SchemaCatalog:
     if injected is not None:
         return injected
     pkg = "" if discover_package == "alloy" else discover_package.strip()
+    if pkg and pkg not in allowed_packages:
+        msg = f"Package '{pkg}' is not in allowed_discover_packages {sorted(allowed_packages)}."
+        raise ToolError(msg)
     pkgs = (pkg,) if pkg else ()
     try:
         return SchemaCatalog.discover(package_names=pkgs)
@@ -182,19 +204,14 @@ def _execute_mcp_replay(
             db_rel_path,
             error_fingerprint=error_fingerprint,
         )
-        healed = [
-            item.core_event.core_uuid
-            for p in pending
-            if isinstance(
-                item := active.ingest_frame(p.frame, validated_at=replayed_at),
-                ValidatedCoreEnvelope,
-            )
-        ]
+        outcomes = [active.ingest_frame(p.frame, validated_at=replayed_at) for p in pending]
+        healed = [o.core_event.core_uuid for o in outcomes if isinstance(o, ValidatedCoreEnvelope)]
+        promoted_qa = sum(1 for o in outcomes if isinstance(o, QaSentinelQuarantine))
         return QuarantineReplaySummary(
             attempted_count=len(pending),
             healed_count=len(healed),
-            promoted_qa_count=0,
-            remaining_malformed_count=len(pending) - len(healed),
+            promoted_qa_count=promoted_qa,
+            remaining_malformed_count=len(pending) - len(healed) - promoted_qa,
             healed_core_uuids=tuple(healed),
         )
     except (FileNotFoundError, ValidationError, ValueError, OSError) as exc:
@@ -206,9 +223,15 @@ def build_alloy_mcp_server(
     workspace_root: Path | None = None,
     *,
     catalog: GuardedSchemaCatalog | None = None,
+    allowed_discover_packages: AllowedPackagesSeq | None = None,
 ) -> GuardedMcpServer:
     """Construct the Alloy stdio MCP server with optional injected SchemaCatalog (INV-007)."""
     anchor = workspace_root.resolve() if workspace_root is not None else Path.cwd().resolve()
+    allowed = (
+        frozenset(p.strip() for p in allowed_discover_packages if p.strip())
+        if allowed_discover_packages is not None
+        else _load_allowed_discover_packages(anchor)
+    )
     server: MCPServer[object] = MCPServer(
         name="alloy",
         title="Alloy Stream Purification & Lifecycle Fusion Engine",
@@ -218,7 +241,7 @@ def build_alloy_mcp_server(
     )
 
     def _compile_contracts(discover_package: IdentifierStr = "alloy") -> DatasetContractBundle:
-        return _resolve_active_catalog(catalog, discover_package).compile_bundle()
+        return _resolve_active_catalog(catalog, discover_package, allowed).compile_bundle()
 
     def _preview_wire_frame(
         event_source: IdentifierStr,
@@ -228,7 +251,7 @@ def build_alloy_mcp_server(
         validated_at: UtcIsoTimestampStr = "2026-11-30T19:00:00.000Z",
         discover_package: IdentifierStr = "alloy",
     ) -> PreviewWireFrameReport:
-        active = _resolve_active_catalog(catalog, discover_package)
+        active = _resolve_active_catalog(catalog, discover_package, allowed)
         frame = frame_raw_wire(event_source, event_discriminator, raw_payload, ingested_at)
         return PreviewWireFrameReport(
             disposition=active.ingest_frame(frame, validated_at=validated_at)
@@ -241,7 +264,7 @@ def build_alloy_mcp_server(
         discover_package: IdentifierStr = "alloy",
         apply: bool = False,
     ) -> IngestBatchToolReport:
-        active = _resolve_active_catalog(catalog, discover_package)
+        active = _resolve_active_catalog(catalog, discover_package, allowed)
         return _execute_mcp_ingest(
             anchor,
             active,
@@ -258,7 +281,7 @@ def build_alloy_mcp_server(
         discover_package: IdentifierStr = "alloy",
         apply: bool = False,
     ) -> QuarantineReplaySummary:
-        active = _resolve_active_catalog(catalog, discover_package)
+        active = _resolve_active_catalog(catalog, discover_package, allowed)
         return _execute_mcp_replay(
             anchor,
             active,
@@ -308,7 +331,12 @@ def run_alloy_mcp_stdio(
     workspace_root: Path | None = None,
     *,
     catalog: GuardedSchemaCatalog | None = None,
+    allowed_discover_packages: AllowedPackagesSeq | None = None,
 ) -> None:
     """Run the Alloy stdio MCP server."""
-    server = build_alloy_mcp_server(workspace_root=workspace_root, catalog=catalog)
+    server = build_alloy_mcp_server(
+        workspace_root=workspace_root,
+        catalog=catalog,
+        allowed_discover_packages=allowed_discover_packages,
+    )
     asyncio.run(server.run_stdio_async())

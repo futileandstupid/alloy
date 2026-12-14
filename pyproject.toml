@@ -52,6 +52,7 @@ plugins = ["pydantic.mypy"]
 [tool.ruff]
 target-version = "py314"
 line-length = 100
+extend-exclude = ["skills"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
@@ -67,6 +68,13 @@ exclude_also = [
     "^\\s*\\.\\.\\.\\s*$",
     "if __name__ == .__main__.:",
 ]
+
+[tool.alloy]
+allowed_discover_packages = ["tests.schemas"]
+
+[tool.jezz.gates]
+timeout_sec = 120.0
+max_memory_kb = 2097152
 
 [tool.jezz.models]
 default = "google:gemini-3.8-flash"
