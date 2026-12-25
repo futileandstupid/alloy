@@ -1,5 +1,24 @@
-"""Public portal for Alloy's confined SQLite and JSONL persistence adapters."""
+"""Public portal for Alloy's confined SQLite, JSONL, and Bedrock persistence adapters."""
 
+from alloy.persistence.bedrock_store import (
+    BedrockPersistenceStore,
+    BedrockRecordStatus,
+    BedrockStatePointer,
+    CasConflictError,
+    GuardedArtifactLake,
+    GuardedBedrockStore,
+    GuardedStateStore,
+    NamespacePrefixStr,
+    clamp_bedrock_page_limit,
+    get_bedrock_validated_envelope,
+    persist_bedrock_disposition_batch,
+    persist_bedrock_fused_lifecycles,
+    persist_bedrock_health_snapshot,
+    query_bedrock_fused_lifecycles,
+    query_bedrock_pending_malformed,
+    query_bedrock_validated_envelopes,
+    replay_bedrock_quarantine_frames,
+)
 from alloy.persistence.jsonl_sink import (
     append_jsonl_dispositions,
     load_jsonl_dispositions,
@@ -18,16 +37,33 @@ from alloy.persistence.sqlite_store import (
 )
 
 __all__ = [
+    "BedrockPersistenceStore",
+    "BedrockRecordStatus",
+    "BedrockStatePointer",
     "BoundedQueryLimit",
+    "CasConflictError",
+    "GuardedArtifactLake",
+    "GuardedBedrockStore",
+    "GuardedStateStore",
+    "NamespacePrefixStr",
     "PersistenceBatchSummary",
     "QuarantineReplaySummary",
     "append_jsonl_dispositions",
+    "clamp_bedrock_page_limit",
+    "get_bedrock_validated_envelope",
     "load_jsonl_dispositions",
     "load_jsonl_wire_frames",
+    "persist_bedrock_disposition_batch",
+    "persist_bedrock_fused_lifecycles",
+    "persist_bedrock_health_snapshot",
     "persist_disposition_batch",
     "persist_fused_lifecycles",
     "persist_health_snapshot",
+    "query_bedrock_fused_lifecycles",
+    "query_bedrock_pending_malformed",
+    "query_bedrock_validated_envelopes",
     "query_pending_malformed",
     "query_validated_envelopes",
+    "replay_bedrock_quarantine_frames",
     "replay_quarantine_frames",
 ]

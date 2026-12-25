@@ -48,10 +48,10 @@
       "member_id": ".",
       "language": "python",
       "wall_rating": "compartment_wall",
-      "module_count": 3,
+      "module_count": 4,
       "max_modules": 35,
-      "public_symbol_count": 11,
-      "breaker_count": 11,
+      "public_symbol_count": 23,
+      "breaker_count": 21,
       "topological_rank": 2,
       "redline_status": "existing"
     },
@@ -1031,9 +1031,73 @@
       "redline_status": "existing"
     },
     {
+      "pin_id": "alloy/persistence::in:BedrockPersistenceStore",
+      "room_id": "alloy/persistence",
+      "symbol_name": "BedrockPersistenceStore",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:BedrockRecordStatus",
+      "room_id": "alloy/persistence",
+      "symbol_name": "BedrockRecordStatus",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:BedrockStatePointer",
+      "room_id": "alloy/persistence",
+      "symbol_name": "BedrockStatePointer",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
       "pin_id": "alloy/persistence::in:BoundedQueryLimit",
       "room_id": "alloy/persistence",
       "symbol_name": "BoundedQueryLimit",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:CasConflictError",
+      "room_id": "alloy/persistence",
+      "symbol_name": "CasConflictError",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:GuardedArtifactLake",
+      "room_id": "alloy/persistence",
+      "symbol_name": "GuardedArtifactLake",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:GuardedBedrockStore",
+      "room_id": "alloy/persistence",
+      "symbol_name": "GuardedBedrockStore",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:GuardedStateStore",
+      "room_id": "alloy/persistence",
+      "symbol_name": "GuardedStateStore",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:NamespacePrefixStr",
+      "room_id": "alloy/persistence",
+      "symbol_name": "NamespacePrefixStr",
       "direction": "inbound_port",
       "has_circuit_breaker": true,
       "redline_status": "existing"
@@ -1063,6 +1127,22 @@
       "redline_status": "existing"
     },
     {
+      "pin_id": "alloy/persistence::in:clamp_bedrock_page_limit",
+      "room_id": "alloy/persistence",
+      "symbol_name": "clamp_bedrock_page_limit",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:get_bedrock_validated_envelope",
+      "room_id": "alloy/persistence",
+      "symbol_name": "get_bedrock_validated_envelope",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
       "pin_id": "alloy/persistence::in:load_jsonl_dispositions",
       "room_id": "alloy/persistence",
       "symbol_name": "load_jsonl_dispositions",
@@ -1074,6 +1154,30 @@
       "pin_id": "alloy/persistence::in:load_jsonl_wire_frames",
       "room_id": "alloy/persistence",
       "symbol_name": "load_jsonl_wire_frames",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:persist_bedrock_disposition_batch",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_bedrock_disposition_batch",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:persist_bedrock_fused_lifecycles",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_bedrock_fused_lifecycles",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:persist_bedrock_health_snapshot",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_bedrock_health_snapshot",
       "direction": "inbound_port",
       "has_circuit_breaker": true,
       "redline_status": "existing"
@@ -1103,6 +1207,30 @@
       "redline_status": "existing"
     },
     {
+      "pin_id": "alloy/persistence::in:query_bedrock_fused_lifecycles",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_bedrock_fused_lifecycles",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:query_bedrock_pending_malformed",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_bedrock_pending_malformed",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:query_bedrock_validated_envelopes",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_bedrock_validated_envelopes",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
       "pin_id": "alloy/persistence::in:query_pending_malformed",
       "room_id": "alloy/persistence",
       "symbol_name": "query_pending_malformed",
@@ -1114,6 +1242,14 @@
       "pin_id": "alloy/persistence::in:query_validated_envelopes",
       "room_id": "alloy/persistence",
       "symbol_name": "query_validated_envelopes",
+      "direction": "inbound_port",
+      "has_circuit_breaker": true,
+      "redline_status": "existing"
+    },
+    {
+      "pin_id": "alloy/persistence::in:replay_bedrock_quarantine_frames",
+      "room_id": "alloy/persistence",
+      "symbol_name": "replay_bedrock_quarantine_frames",
       "direction": "inbound_port",
       "has_circuit_breaker": true,
       "redline_status": "existing"
@@ -1861,6 +1997,12 @@
       "guard_kind": "jezz_callable"
     },
     {
+      "breaker_id": "alloy/persistence::cb:BedrockStatePointer",
+      "room_id": "alloy/persistence",
+      "symbol_name": "BedrockStatePointer",
+      "guard_kind": "strict_schema"
+    },
+    {
       "breaker_id": "alloy/persistence::cb:PersistenceBatchSummary",
       "room_id": "alloy/persistence",
       "symbol_name": "PersistenceBatchSummary",
@@ -1879,6 +2021,18 @@
       "guard_kind": "jezz_callable"
     },
     {
+      "breaker_id": "alloy/persistence::cb:clamp_bedrock_page_limit",
+      "room_id": "alloy/persistence",
+      "symbol_name": "clamp_bedrock_page_limit",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:get_bedrock_validated_envelope",
+      "room_id": "alloy/persistence",
+      "symbol_name": "get_bedrock_validated_envelope",
+      "guard_kind": "jezz_callable"
+    },
+    {
       "breaker_id": "alloy/persistence::cb:load_jsonl_dispositions",
       "room_id": "alloy/persistence",
       "symbol_name": "load_jsonl_dispositions",
@@ -1888,6 +2042,24 @@
       "breaker_id": "alloy/persistence::cb:load_jsonl_wire_frames",
       "room_id": "alloy/persistence",
       "symbol_name": "load_jsonl_wire_frames",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:persist_bedrock_disposition_batch",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_bedrock_disposition_batch",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:persist_bedrock_fused_lifecycles",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_bedrock_fused_lifecycles",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:persist_bedrock_health_snapshot",
+      "room_id": "alloy/persistence",
+      "symbol_name": "persist_bedrock_health_snapshot",
       "guard_kind": "jezz_callable"
     },
     {
@@ -1909,6 +2081,24 @@
       "guard_kind": "jezz_callable"
     },
     {
+      "breaker_id": "alloy/persistence::cb:query_bedrock_fused_lifecycles",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_bedrock_fused_lifecycles",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:query_bedrock_pending_malformed",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_bedrock_pending_malformed",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:query_bedrock_validated_envelopes",
+      "room_id": "alloy/persistence",
+      "symbol_name": "query_bedrock_validated_envelopes",
+      "guard_kind": "jezz_callable"
+    },
+    {
       "breaker_id": "alloy/persistence::cb:query_pending_malformed",
       "room_id": "alloy/persistence",
       "symbol_name": "query_pending_malformed",
@@ -1918,6 +2108,12 @@
       "breaker_id": "alloy/persistence::cb:query_validated_envelopes",
       "room_id": "alloy/persistence",
       "symbol_name": "query_validated_envelopes",
+      "guard_kind": "jezz_callable"
+    },
+    {
+      "breaker_id": "alloy/persistence::cb:replay_bedrock_quarantine_frames",
+      "room_id": "alloy/persistence",
+      "symbol_name": "replay_bedrock_quarantine_frames",
       "guard_kind": "jezz_callable"
     },
     {
@@ -2239,8 +2435,11 @@
       "bus_id": "alloy/persistence->alloy/domain",
       "source_room": "alloy/persistence",
       "target_room": "alloy/domain",
-      "port_symbols": [],
-      "call_count": 0,
+      "port_symbols": [
+        "encode_jcs_arbitrary",
+        "sha256_wire_digest"
+      ],
+      "call_count": 4,
       "has_breaker_guard": true,
       "redline_status": "existing"
     },
@@ -2353,6 +2552,20 @@
       "redline_status": "existing"
     },
     {
+      "riser_id": "alloy/persistence=>riser:external_package:bedrock",
+      "room_id": "alloy/persistence",
+      "kind": "external_package",
+      "target_name": "bedrock",
+      "redline_status": "existing"
+    },
+    {
+      "riser_id": "alloy/persistence=>riser:external_package:icontract",
+      "room_id": "alloy/persistence",
+      "kind": "external_package",
+      "target_name": "icontract",
+      "redline_status": "existing"
+    },
+    {
       "riser_id": "alloy/persistence=>riser:external_package:jezz",
       "room_id": "alloy/persistence",
       "kind": "external_package",
@@ -2397,5 +2610,5 @@
   ],
   "invariant_pins": [],
   "redlines": [],
-  "netlist_digest": "sha256:653e0648d42038a1ee1b2e319099134b8374d9026dc17b6c88e88abdf12eb17f"
+  "netlist_digest": "sha256:77ed31e27f74a4802a15613b4a3fdd24dffc190a48d485809be2abbda75b87e5"
 }

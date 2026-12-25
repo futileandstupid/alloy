@@ -4,12 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "alloy"
-version = "0.1.0"
+version = "0.2.0"
 description = "Domain-isolated polyglot multi-tier stream purification, canonical CoreEvent envelope, and deterministic lifecycle fusion engine."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.14"
 dependencies = [
+    "bedrock>=0.1.1",
     "icontract>=2.7.3",
     "jezz>=0.9.3",
     "mcp>=2.3.0",
@@ -17,6 +18,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
+bedrock = { git = "https://github.com/futileandstupid/bedrock.git", tag = "v0.1.1" }
 jezz = { git = "https://github.com/futileandstupid/jezz.git", tag = "v0.9.3" }
 
 [project.scripts]
@@ -48,6 +50,10 @@ mypy_path = ["src"]
 packages = ["alloy", "tests"]
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["bedrock", "bedrock.*"]
+follow_untyped_imports = true
 
 [tool.ruff]
 target-version = "py314"

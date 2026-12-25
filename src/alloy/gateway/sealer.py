@@ -125,10 +125,10 @@ _CHARTER_INVARIANTS: Final[tuple[DomainInvariant, ...]] = (
 def _classify_scope_bucket(rel_path: str) -> str:
     if rel_path.endswith(".go") or rel_path == "tests/test_polyglot_python_go_parity.py":
         return "scope_go_runtime"
-    if (
-        rel_path.startswith("src/alloy/persistence/")
-        or rel_path == "tests/test_persistence_and_replay.py"
-    ):
+    if rel_path.startswith("src/alloy/persistence/") or rel_path in {
+        "tests/test_bedrock_persistence.py",
+        "tests/test_persistence_and_replay.py",
+    }:
         return "scope_py_persistence"
     if (
         rel_path.startswith("src/alloy/gateway/")
@@ -170,6 +170,9 @@ def _build_consolidated_mandate(
             scope_id="scope_py_persistence",
             owned_files=frozenset(buckets["scope_py_persistence"]),
             contract_symbols=(
+                "BedrockPersistenceStore",
+                "persist_bedrock_disposition_batch",
+                "replay_bedrock_quarantine_frames",
                 "persist_disposition_batch",
                 "replay_quarantine_frames",
                 "persist_health_snapshot",
