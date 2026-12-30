@@ -1,10 +1,13 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14"
 resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version < '3.15'",
 ]
+
+[manifest]
+overrides = [{ name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.4" }]
 
 [[package]]
 name = "aiofile"
@@ -44,7 +47,7 @@ dev = [
 requires-dist = [
     { name = "bedrock", git = "https://github.com/futileandstupid/bedrock.git?tag=v0.1.1" },
     { name = "icontract", specifier = ">=2.7.3" },
-    { name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.3" },
+    { name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.4" },
     { name = "mcp", specifier = ">=2.4.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
 ]
@@ -943,8 +946,8 @@ wheels = [
 
 [[package]]
 name = "jezz"
-version = "0.9.3"
-source = { git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.3#b108e06e03d61b839f2bb0548ee7c45ba2755914" }
+version = "0.9.4"
+source = { git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.4#5c57190f1cddd16f540256627c127526dd4c2f92" }
 dependencies = [
     { name = "icontract" },
     { name = "mcp" },
