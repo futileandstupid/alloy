@@ -250,15 +250,18 @@ def _read_sqlite_fused_records(db_file: Path) -> tuple[FusedLifecycleRecord, ...
 
 
 def test_downward_bedrock_pin_and_zero_boto3_imports() -> None:
-    """INV-ALLOY-BDK-001 (INV-501): Verify bedrock@v0.1.1 pin, downward imports, and zero boto3."""
+    """INV-ALLOY-BDK-001 (INV-501): Verify bedrock>=0.2.0 pin, downward imports, zero boto3."""
     manifest_cp = ContainedPath.from_parts(_REPO_ROOT, "pyproject.toml")
     manifest = tomllib.loads(read_bounded_text(manifest_cp))
     assert manifest["project"]["version"] == "0.2.0"
-    assert "bedrock>=0.1.1" in manifest["project"]["dependencies"]
-    assert manifest["tool"]["uv"]["sources"]["bedrock"] == {
-        "git": "https://github.com/futileandstupid/bedrock.git",
-        "tag": "v0.1.1",
-    }
+    bedrock_src = manifest["tool"]["uv"]["sources"]["bedrock"]
+    assert bedrock_src["git"] == "https://github.com/futileandstupid/bedrock.git"
+    bedrock_tag = bedrock_src["tag"]
+    assert isinstance(bedrock_tag, str)
+    assert bedrock_tag.startswith("v")
+    bedrock_ver = bedrock_tag.removeprefix("v")
+    assert tuple(int(part) for part in bedrock_ver.split(".")) >= (0, 2, 0)
+    assert f"bedrock>={bedrock_ver}" in manifest["project"]["dependencies"]
 
     src_dir = _REPO_ROOT / "src" / "alloy"
     for py_file in sorted(src_dir.rglob("*.py")):
