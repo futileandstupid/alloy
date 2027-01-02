@@ -7,7 +7,10 @@ resolution-markers = [
 ]
 
 [manifest]
-overrides = [{ name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.4" }]
+overrides = [
+    { name = "bedrock", git = "https://github.com/futileandstupid/bedrock.git?tag=v0.2.0" },
+    { name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.4" },
+]
 
 [[package]]
 name = "aiofile"
@@ -45,7 +48,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "bedrock", git = "https://github.com/futileandstupid/bedrock.git?tag=v0.1.1" },
+    { name = "bedrock", git = "https://github.com/futileandstupid/bedrock.git?tag=v0.2.0" },
     { name = "icontract", specifier = ">=2.7.3" },
     { name = "jezz", git = "https://github.com/futileandstupid/jezz.git?tag=v0.9.4" },
     { name = "mcp", specifier = ">=2.4.0" },
@@ -208,8 +211,8 @@ wheels = [
 
 [[package]]
 name = "bedrock"
-version = "0.1.1"
-source = { git = "https://github.com/futileandstupid/bedrock.git?tag=v0.1.1#caf5e728d7e3805031b3c908bbfc8ba251209fd6" }
+version = "0.2.0"
+source = { git = "https://github.com/futileandstupid/bedrock.git?tag=v0.2.0#f0581e749ebc53bdfc4b3a350f3b367fade4fd47" }
 dependencies = [
     { name = "boto3" },
     { name = "icontract" },
